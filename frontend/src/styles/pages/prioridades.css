@@ -1,0 +1,380 @@
+/**
+ * "Prioridades de hoje" — a aba de ação.
+ *
+ * Reaproveita as peças de lista da Central (`.prioridade`, `.prioridades`,
+ * `.selo`) em vez de criar um segundo vocabulário visual para o mesmo
+ * conceito. O que é próprio desta tela está aqui: o cartão de item da fila,
+ * os selos que filtram e o estado "tudo em dia".
+ *
+ * Nenhuma cor literal fora dos tokens; a severidade sempre pela barra
+ * lateral, nunca pintando o cartão inteiro — um painel com cinco cartões
+ * vermelhos não prioriza nada.
+ */
+
+.prioridades-pagina { gap: var(--e-4); }
+
+/* --- selos que filtram ---------------------------------------------------------- */
+
+.prioridades-resumo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3);
+  flex-wrap: wrap;
+}
+.prioridades-resumo__selos { display: flex; gap: var(--e-2); flex-wrap: wrap; }
+
+.selo-filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  font: inherit;
+  font-size: var(--txt-sm);
+  color: var(--texto-2);
+  background: var(--surface);
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  padding: var(--e-2) var(--e-4);
+  min-height: 2.25rem;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+.selo-filtro strong {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--texto);
+}
+.selo-filtro:hover { border-color: var(--linha-2); background: var(--surface-2); }
+.selo-filtro:focus-visible { outline: 2px solid var(--primaria-500); outline-offset: 2px; }
+.selo-filtro[aria-pressed='true'] {
+  border-color: var(--primaria-900);
+  background: var(--primaria-100);
+}
+
+/* O ponto colorido carrega a severidade; o rótulo ao lado carrega o
+   significado. Cor sozinha nunca é a única pista — daltonismo. */
+.selo-filtro__ponto {
+  width: .6rem;
+  height: .6rem;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: var(--neutro-300);
+}
+.selo-filtro--critico .selo-filtro__ponto { background: var(--crit-critica); }
+.selo-filtro--alto .selo-filtro__ponto    { background: var(--crit-alta); }
+.selo-filtro--medio .selo-filtro__ponto   { background: var(--crit-media); }
+.selo-filtro--normal .selo-filtro__ponto  { background: var(--primaria-300); }
+
+/* --- item da fila ----------------------------------------------------------------- */
+
+.fila-itens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+}
+
+/* Cartão, não linha de tabela: cada item carrega título, contexto, métrica e
+   até três botões. Espremer isso numa tabela daria a mesma listagem que
+   /auditorias já faz melhor — e uma tela de ação precisa de alvo de toque,
+   não de densidade. */
+.fila-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-3);
+  background: var(--surface);
+  border: 1px solid var(--linha);
+  border-left: 4px solid var(--linha-2);
+  border-radius: var(--raio);
+  padding: var(--e-4);
+}
+.fila-item--critico { border-left-color: var(--crit-critica); }
+.fila-item--alto    { border-left-color: var(--crit-alta); }
+.fila-item--medio   { border-left-color: var(--crit-media); }
+.fila-item--normal  { border-left-color: var(--primaria-300); }
+
+.fila-item__corpo { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--e-1); }
+
+.fila-item__topo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e-3);
+  flex-wrap: wrap;
+}
+.fila-item__titulo { font-weight: 600; font-size: var(--txt-md); }
+
+/* A métrica é o número que decide a urgência ("2 dias em atraso") — em
+   destaque tipográfico, não em fundo colorido: o cartão já tem a barra. */
+.fila-item__metrica {
+  font-size: var(--txt-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--texto-2);
+}
+.fila-item__metrica--critico { color: var(--crit-critica); }
+.fila-item__metrica--alto    { color: var(--destaque-700); }
+.fila-item__metrica--medio   { color: var(--atencao-texto); }
+
+.fila-item__detalhe {
+  margin: 0;
+  font-size: var(--txt-sm);
+  color: var(--texto-2);
+  max-width: 72ch;
+}
+
+.fila-item__contexto {
+  display: flex;
+  align-items: center;
+  gap: var(--e-1);
+  flex-wrap: wrap;
+  margin: var(--e-1) 0 0;
+  font-size: var(--txt-xs);
+  color: var(--texto-3);
+}
+.fila-item__contexto .icone { color: var(--texto-3); }
+.fila-item__separador { opacity: .5; }
+
+.fila-item__acoes {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+  align-items: stretch;
+}
+
+.prioridade--esqueleto { cursor: default; }
+
+/* --- tudo em dia ------------------------------------------------------------------ */
+
+/* O estado que a operação bem-sucedida VÊ. Merece voz de marca, não uma caixa
+   cinza escrita "sem dados". */
+.prioridades-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--e-3);
+  padding: var(--e-7) var(--e-5);
+}
+.prioridades-vazio__marca {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: var(--conforme-100);
+  color: var(--conforme);
+}
+.prioridades-vazio .cartao__titulo { margin: 0; }
+.prioridades-vazio p { margin: 0; max-width: 46ch; }
+
+/* --- briefing, filtros, grade e coluna de apoio -------------------------------- */
+
+.pri-brief__data { margin: 0 0 var(--e-1); font-size: var(--txt-sm); color: var(--texto-3); }
+.pri-brief__frase { margin: 0; font-size: var(--txt-lg); font-weight: 400; line-height: 1.4; }
+.pri-brief__alerta { color: var(--crit-critica); }
+
+.pri-filtros { display: flex; justify-content: space-between; align-items: center; gap: var(--e-3); flex-wrap: wrap; }
+.pri-filtros__direita { display: flex; align-items: center; gap: var(--e-3); flex-wrap: wrap; }
+.pri-select {
+  font: inherit; font-size: var(--txt-sm); color: var(--texto);
+  background: var(--surface); border: 1px solid var(--linha); border-radius: var(--raio);
+  padding: var(--e-2) var(--e-3); min-height: 2.25rem;
+}
+.pri-segmento { display: inline-flex; border: 1px solid var(--linha); border-radius: var(--raio); overflow: hidden; }
+.pri-segmento button {
+  font: inherit; font-size: var(--txt-sm); color: var(--texto-2); background: var(--surface);
+  border: 0; padding: var(--e-2) var(--e-4); min-height: 2.25rem; cursor: pointer;
+}
+.pri-segmento button + button { border-left: 1px solid var(--linha); }
+.pri-segmento button[aria-pressed='true'] { background: var(--primaria-100); color: var(--texto); font-weight: 600; }
+
+.pri-grade { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: var(--e-4); align-items: start; }
+.pri-principal { display: flex; flex-direction: column; gap: var(--e-5); min-width: 0; }
+.pri-lateral { display: flex; flex-direction: column; gap: var(--e-4); position: sticky; top: var(--e-4); }
+.pri-lateral__cartao .cartao__titulo { font-size: var(--txt-md); }
+
+.pri-grupo__titulo {
+  display: flex; align-items: center; gap: var(--e-2);
+  margin: 0 0 var(--e-3); font-size: var(--txt-sm); font-weight: 700;
+  text-transform: uppercase; letter-spacing: .05em; color: var(--texto-2);
+}
+.pri-grupo__qtd {
+  font-size: var(--txt-xs); color: var(--texto); background: var(--primaria-100);
+  border-radius: 999px; padding: 0 var(--e-2); font-variant-numeric: tabular-nums;
+}
+
+.pri-link {
+  align-self: flex-start; font: inherit; font-size: var(--txt-xs); color: var(--texto-2);
+  background: none; border: 0; padding: var(--e-1) 0; cursor: pointer; text-decoration: underline;
+}
+
+.pri-rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e-1); }
+.pri-rank__linha {
+  display: grid; grid-template-columns: 1fr 4rem 1.5rem; gap: var(--e-2); align-items: center; width: 100%;
+  font: inherit; font-size: var(--txt-sm); color: var(--texto); background: none; border: 0;
+  padding: var(--e-2) 0; cursor: pointer; text-align: left;
+}
+.pri-rank__linha:hover .pri-rank__nome { text-decoration: underline; }
+.pri-rank__nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pri-rank__barra { height: .45rem; border-radius: 999px; background: var(--primaria-100); overflow: hidden; }
+.pri-rank__barra > span { display: block; height: 100%; background: var(--primaria-500); }
+
+@media (max-width: 1100px) {
+  .pri-grade { grid-template-columns: minmax(0, 1fr); }
+  .pri-lateral { position: static; }
+}
+
+/* --- responsivo -------------------------------------------------------------------- */
+
+@media (max-width: 720px) {
+  /* Os botões descem para baixo do texto e ocupam a largura: no celular, uma
+     coluna de ações de 8rem espremeria o título em duas palavras por linha. */
+  .fila-item { flex-wrap: wrap; }
+  .fila-item__acoes {
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 100%;
+    padding-left: calc(20px + var(--e-3));
+  }
+  .fila-item__acoes .btn { flex: 1 1 8rem; }
+  .fila-item__topo { flex-direction: column; gap: 2px; }
+}
+
+/* ==========================================================================
+   Visual arredondado (11/12/2026) — mesma linguagem da lista de Auditorias,
+   do detalhe e da Agenda: cartões sem borda, raio grande, sombra suave,
+   ícone em quadrado tingido pela severidade e controles em pílula. Só CSS,
+   escopado em `.prioridades-pagina` (`.prioridade*` também serve a Central).
+   A severidade continua em três pistas: cor do ícone, cor da métrica e o
+   texto da própria linha — nunca só pela cor.
+   ========================================================================== */
+.prioridades-pagina {
+  --pr-raio: 20px;
+  --pr-raio-sm: 14px;
+  --pr-sombra: 0 1px 2px rgba(27, 43, 75, .04), 0 8px 24px -12px rgba(27, 43, 75, .16);
+  --pr-sombra-hover: 0 2px 4px rgba(27, 43, 75, .06), 0 16px 32px -14px rgba(27, 43, 75, .28);
+  gap: var(--e-5);
+}
+
+/* --- botão do cabeçalho ------------------------------------------------------------ */
+.shell__conteudo:has(.prioridades-pagina) .pagina-acoes .btn {
+  border-radius: 999px; padding-inline: var(--e-5); min-height: 44px;
+  background: var(--surface); border-color: transparent; color: var(--primaria-900); box-shadow: var(--pr-sombra);
+}
+.shell__conteudo:has(.prioridades-pagina) .pagina-acoes .btn:hover:not(:disabled) { background: var(--primaria-100); }
+
+/* --- cartões ------------------------------------------------------------------------ */
+.prioridades-pagina > .cartao,
+.prioridades-pagina .pri-lateral__cartao {
+  border: 0; border-radius: var(--pr-raio); box-shadow: var(--pr-sombra); padding: var(--e-5) var(--e-6);
+}
+.pri-lateral__cartao .cartao__titulo { font-size: var(--txt-lg); font-weight: 700; color: var(--primaria-900); }
+.pri-brief__frase { font-size: var(--txt-xl); font-weight: 400; color: var(--primaria-900); }
+.pri-brief__frase strong { font-weight: 700; }
+
+/* --- filtros: pílulas ------------------------------------------------------------------ */
+.selo-filtro {
+  border: 0; box-shadow: var(--pr-sombra); min-height: 44px; padding: 0 var(--e-5); font-weight: 600;
+  transition: background .15s ease, box-shadow .15s ease;
+}
+.selo-filtro:hover { background: var(--primaria-100); box-shadow: var(--pr-sombra-hover); }
+.selo-filtro[aria-pressed='true'] { background: var(--primaria-900); color: var(--neutro-0); }
+.selo-filtro[aria-pressed='true'] strong { color: var(--neutro-0); }
+.pri-select {
+  min-height: 44px; border: 0; border-radius: 999px; padding-inline: var(--e-5); box-shadow: var(--pr-sombra);
+}
+.pri-segmento {
+  border: 0; border-radius: 999px; padding: 4px; gap: 2px; background: var(--surface); box-shadow: var(--pr-sombra);
+}
+.pri-segmento button { min-height: 40px; padding-inline: var(--e-4); border-radius: 999px; font-weight: 600; }
+.pri-segmento button + button { border-left: 0; }
+.pri-segmento button[aria-pressed='true'] { background: var(--primaria-900); color: var(--neutro-0); }
+
+/* --- títulos dos grupos ------------------------------------------------------------------ */
+.pri-grupo__titulo { color: var(--texto-3); letter-spacing: .08em; }
+.pri-grupo__qtd { padding: 2px var(--e-3); font-weight: 700; color: var(--primaria-900); }
+
+/* --- itens da fila ------------------------------------------------------------------------ */
+.fila-itens { gap: var(--e-3); }
+.fila-item {
+  align-items: center; gap: var(--e-4);
+  border: 0; border-radius: var(--pr-raio); box-shadow: var(--pr-sombra); padding: var(--e-4) var(--e-5);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.fila-item:hover { transform: translateY(-2px); box-shadow: var(--pr-sombra-hover); }
+.fila-item .prioridade__marca {
+  align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: 16px;
+  background: var(--primaria-100);
+}
+.fila-item .prioridade__marca--critico { background: var(--falta-100); }
+.fila-item .prioridade__marca--alto    { background: var(--destaque-100); }
+.fila-item .prioridade__marca--medio   { background: var(--atencao-100); }
+.fila-item .prioridade__marca--medio   { color: var(--atencao-texto); }
+.fila-item__titulo { font-size: var(--txt-md); color: var(--primaria-900); }
+.fila-item__metrica {
+  padding: 2px var(--e-3); border-radius: 999px; background: var(--surface-2);
+}
+.fila-item__metrica--critico { background: var(--falta-100); }
+.fila-item__metrica--alto    { background: var(--destaque-100); }
+.fila-item__metrica--medio   { background: var(--atencao-100); }
+.fila-item__acoes .btn { border-radius: 999px; min-height: 40px; padding-inline: var(--e-5); }
+.fila-item__acoes .btn--secundario {
+  background: var(--surface-2); border-color: transparent; color: var(--primaria-900);
+}
+.fila-item__acoes .btn--secundario:hover:not(:disabled) { background: var(--primaria-100); }
+.fila-item__acoes .btn--primario { box-shadow: 0 8px 18px -12px var(--primaria-900); }
+.pri-link { color: var(--primaria-700); }
+
+/* --- coluna lateral: "Ações em bloco", alertas e ranking ---------------------------------------- */
+.pri-lateral .prioridades { gap: var(--e-2); }
+.pri-lateral .prioridade {
+  border: 0; border-radius: var(--pr-raio-sm); background: var(--surface-2); padding: var(--e-3) var(--e-4);
+  transition: background .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.pri-lateral .prioridade:hover { background: var(--surface); box-shadow: var(--pr-sombra-hover); transform: translateY(-1px); }
+.pri-lateral .prioridade__ordem { width: 1.75rem; height: 1.75rem; }
+.pri-lateral .prioridade__texto strong { font-size: var(--txt-sm); color: var(--primaria-900); }
+.pri-lateral .prioridade__total { font-size: var(--txt-md); }
+/* A severidade da linha lateral fica no ícone de ordem, já que a faixa lateral saiu. */
+.pri-lateral .prioridade--critico .prioridade__ordem { background: var(--crit-critica); }
+.pri-lateral .prioridade--alto .prioridade__ordem    { background: var(--destaque-700); }
+.pri-lateral .prioridade--medio .prioridade__ordem   { background: var(--atencao-texto); }
+.pri-lateral .prioridade__marca {
+  align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 12px; background: var(--primaria-100);
+}
+.pri-lateral .prioridade__marca--critico { background: var(--falta-100); }
+.pri-lateral .prioridade__marca--alto    { background: var(--destaque-100); }
+.pri-lateral .prioridade__marca--medio   { background: var(--atencao-100); }
+.pri-rank__barra { height: .5rem; }
+.pri-rank__linha { border-radius: 12px; padding: var(--e-2) var(--e-2); }
+.pri-rank__linha:hover { background: var(--surface-2); }
+
+/* --- tudo em dia -------------------------------------------------------------------------------------- */
+.prioridades-pagina > .prioridades-vazio { padding: var(--e-7) var(--e-5); }
+
+@media (max-width: 720px) {
+  .prioridades-pagina > .cartao,
+  .prioridades-pagina .pri-lateral__cartao { padding: var(--e-4); }
+  .fila-item { align-items: flex-start; }
+  .pri-brief__frase { font-size: var(--txt-lg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fila-item, .pri-lateral .prioridade, .selo-filtro { transition: none; }
+  .fila-item:hover, .pri-lateral .prioridade:hover { transform: none; }
+}
+
+/* --- ajustes após validação visual ------------------------------------------------------ */
+@media (min-width: 1101px) {
+  .pri-grade { grid-template-columns: minmax(0, 1fr) 24rem; }
+}
+.fila-item .prioridade__marca--critico { color: var(--crit-critica); }
+.fila-item .prioridade__marca--alto    { color: var(--destaque-700); }
+@media (max-width: 720px) {
+  /* Ícone ao lado do texto, não numa linha própria; os botões descem para baixo. */
+  .fila-item__corpo { flex: 1 1 calc(100% - 4.5rem); }
+  .fila-item__acoes { padding-left: 0; }
+}

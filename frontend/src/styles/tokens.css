@@ -1,0 +1,202 @@
+/**
+ * Tokens de design — StockLens
+ *
+ * Nenhum componente declara cor literal. Tudo passa por token, para que
+ * ajuste de identidade visual seja alteração em um arquivo só.
+ *
+ * Paleta própria do StockLens: azul-índigo (--primaria-*) como cor de marca,
+ * teal (--destaque-*, só CTA/destaque) e neutros frios. Onde a paleta tem poucos
+ * tons e o app precisa de mais passos (--primaria-300, --neutro-300), o valor foi
+ * interpolado dentro da mesma família de cor.
+ */
+
+:root {
+  /* --- marca (azul-índigo) -------------------- */
+  --primaria-900: #1B2B4B;   /* topo, sidebar, títulos */
+  --primaria-700: #25407A;
+  --primaria-500: #2F5FCB;   /* ação primária */
+  --primaria-300: #8DA8E6;   /* interpolado entre azul-500 e azul-100 */
+  --primaria-100: #DDE6FA;   /* fundo de destaque */
+
+  /* --- neutros (cinza-azulado frio) --- */
+  --neutro-0:   #FFFFFF;
+  --neutro-50:  #F8FAFC;
+  --neutro-100: #F1F5F9;
+  --neutro-200: #E2E8F0;
+  --neutro-300: #CBD5E1;  /* interpolado entre neutro-200 e neutro-500 */
+  --neutro-500: #94A3B8;
+  --neutro-700: #475569;   /* texto secundário: 5,2:1 sobre --primaria-100, 5,8:1 sobre --surface-2 */
+  --neutro-900: #1E293B;
+
+  /* --- semântica de auditoria (verde/âmbar/vermelho da paleta) --- */
+  --conforme:  #2E7D54;
+  --falta:     #C0392B;
+  --sobra:     #D99A2B;
+  --info:      #25407A;
+  --atencao:   #D99A2B;
+
+  /* --- paleta categórica de gráficos (Fase 8+, dashboard executivo) ---
+     8 hues em ORDEM FIXA — a ordem é o mecanismo de segurança contra
+     daltonismo, nunca cosmética (nunca reordenar por gráfico, nunca pular
+     um slot). Validada com `dataviz/scripts/validate_palette.js`:
+     - todos os 8, par ADJACENTE (uso em barra/linha/pilha, onde só vizinhos
+       se tocam): protanopia/deuteranopia ΔE ≥ 8 e leitura normal ΔE ≥ 15 em
+       todo par vizinho, sobre fundo branco;
+     - os 3 primeiros (azul/vermelho/âmbar), "todos os pares" simultâneos
+       (uso em rosca/pizza, onde qualquer fatia pode ficar do lado de
+       qualquer outra) — mesmos limiares, mas testado par a par entre os
+       três, não só vizinho a vizinho.
+     Acima de 3 categorias visíveis ao mesmo tempo (ex. a rosca de status de
+     auditoria, 5 grupos), a cor deixa de ser suficiente sozinha — por isso
+     todo gráfico com identidade por cor também rotula direto na legenda
+     (nunca só a cor carrega o significado). `--serie-3`/`--serie-6` ficam
+     com contraste abaixo de 3:1 sobre branco por serem hues mais claros
+     (âmbar, verde-água) — mitigado do mesmo jeito: legenda/rótulo sempre
+     visível, nunca só a cor. */
+  --serie-1: #2F5FCB;  /* azul — mesma cor da ação primária do sistema */
+  --serie-2: #c0392b;  /* vermelho — mesmo tom de --falta */
+  --serie-3: #d99a2b;  /* âmbar — mesmo tom de --sobra */
+  --serie-4: #2e7d54;  /* verde — mesmo tom de --conforme */
+  --serie-5: #7b5ea7;  /* violeta */
+  --serie-6: #1baf7a;  /* verde-água */
+  --serie-7: #4a3aa7;  /* índigo */
+  --serie-8: #E8710A;  /* teal — mesmo tom de --destaque (marca/CTA) */
+  --serie-5-100: #ece7f3; /* tint do violeta (selo de ícone em Meu Desempenho) */
+
+  /* --- criticidade (parametrizável no banco; estes são os padrões) ---
+     Rampa de severidade verde→âmbar→teal-da-marca→vermelho — a única
+     cor fora do trio semântico da paleta é a teal em --crit-alta, e ela
+     já é a cor oficial de destaque (não uma cor nova). */
+  --crit-baixa:   #2E7D54;
+  --crit-media:   #D99A2B;
+  --crit-alta:    #E8710A;
+  --crit-critica: #C0392B;
+
+  /* --- fundos pastel para selos/badges (tint dos semânticos acima) ---
+     Mesmo par cor-de-texto + fundo-tint usado em mais de uma tela (Central,
+     Prioridades) — centralizado aqui para não divergir por arquivo. */
+  --falta-100:    #f8e1de;  /* fundo do selo crítico; texto = --crit-critica/--falta */
+  --atencao-100:  #fbf0d8;  /* fundo do selo médio; texto = --atencao-texto */
+  --atencao-texto: #8a5f0d; /* --atencao (#D99A2B) não passa AA como texto; este fecha 5,0:1 sobre --atencao-100 */
+  --conforme-100: #e2f1ea;  /* fundo do estado "tudo em dia"; texto = --conforme */
+  /* Texto sobre os fundos tint acima (selos) — tons escuros que fecham AA. */
+  --conforme-texto: #22613F;
+  --falta-texto:    #9E2B20;
+  --primaria-50:        #F0F4FD;  /* hover de linha clicável */
+  --linha-hover:    #F8FAFC;  /* hover de linha de tabela comum */
+
+  /* --- superfícies ------------------------------------------ */
+  /* Fundo do app: o neutro claro da paleta (#E9EDF5) suavizado para tela — o neutro claro
+     puro, atrás de horas de tabela, cansa e reduz o contraste do texto
+     secundário. Cards continuam brancos (--surface) sobre ele. --texto-3
+     sobre este fundo: ~4.6:1 (AA). */
+  --ground:    #F6F8FB;
+  --surface:   var(--neutro-0);
+  --surface-2: var(--neutro-100);
+  --linha:     var(--neutro-200);
+  --linha-2:   var(--neutro-300);
+  --texto:     #131C33;        /* azul-900 da paleta — texto principal é tinta azul, não preto */
+  --texto-2:   var(--neutro-700);
+  /* NÃO usar --neutro-500 aqui: dá ~2.2:1 sobre fundo claro, bem abaixo do
+     mínimo WCAG AA (4.5:1) para texto normal — inutilizava rótulo/subtexto
+     em toda a UI. #5B6577 é o tom mais claro que ainda passa AA também sobre
+     --surface-2 e --primaria-100 (≥4,6:1; sobre --surface/--ground ~5,3/5,5:1); fica próximo de --texto-2 de propósito
+     — não existe tom visivelmente "mais claro" que passe AA em fundo claro,
+     então a hierarquia entre os dois vem de peso/tamanho de fonte, não só
+     de cor (--texto-2, mais escuro, segura a hierarquia). */
+  --texto-3:   #5B6577;   /* 4,6:1 sobre --primaria-100 (item não lido) e 5,1:1 sobre --surface-2 */
+
+  /* --- marca (teal — só CTA/destaque, nunca fundo de tela) --- */
+  --destaque:     #0B7A6B;
+  --destaque-700: #086356;
+  --destaque-600: #0A6F61;
+  --destaque-100: #D6F0EB;
+  --destaque-50:  #EAF7F4;   /* fundo de leitura "desconhecida" na contagem */
+  --podio-prata:  #8a8f98;  /* 2º lugar no pódio de ranking */
+  --podio-bronze: #a9714a;  /* 3º lugar */
+  --fundo-suave:       #E9EDF5;
+
+  /* --- tipografia ------------------------------------------- */
+  --fonte: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fonte-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, monospace;
+
+  --txt-xs:  0.75rem;
+  --txt-sm:  0.875rem;
+  --txt-md:  1rem;
+  --txt-lg:  1.125rem;
+  --txt-xl:  1.375rem;
+  --txt-2xl: 1.75rem;
+  --txt-3xl: 2.25rem;
+
+  /* --- espaçamento ------------------------------------------ */
+  --e-1: 0.25rem;
+  --e-2: 0.5rem;
+  --e-3: 0.75rem;
+  --e-4: 1rem;
+  --e-5: 1.5rem;
+  --e-6: 2rem;
+  --e-7: 3rem;
+
+  /* --- forma ------------------------------------------------ */
+  --raio-sm: 4px;
+  --raio:    6px;    /* botões, campos, selos retangulares */
+  --raio-lg: 8px;    /* cartões, modais, drawers */
+  /* Sombra mínima: cartão se define por borda + branco sobre neutro claro; sombra
+     só para o que FLUTUA (menu, modal, drawer, toast). */
+  --sombra:    0 1px 2px rgba(27, 43, 75, .06);
+  --sombra-lg: 0 2px 6px rgba(27, 43, 75, .08), 0 18px 40px -20px rgba(27, 43, 75, .35);
+
+  /* --- controles (botão, campo, select) — uma altura só no sistema todo --- */
+  --controle-h:    40px;
+  --controle-h-sm: 32px;
+
+  /* --- papéis de marca / ação (design system) -------------------------------
+     Regra da paleta: azul domina, neutro claro acompanha, teal destaca.
+     - primária institucional (salvar/confirmar em modal e formulário) = azul
+     - CTA (UMA por tela: a ação principal do cabeçalho)               = teal
+     - destrutiva = vermelho semântico, nunca o teal da marca          */
+  --sl-primary:    var(--primaria-900);
+  --sl-accent:     var(--destaque);
+  --sl-cream:      var(--fundo-suave);
+  --acao-primaria:       var(--primaria-900);
+  --acao-primaria-hover: var(--primaria-700);
+  /* Branco sobre #0B7A6B mede 3,6:1 (abaixo de AA para texto de botão); o
+     degrau --destaque-700 da mesma família mede 4,8:1 — mesma decisão já
+     tomada na contagem por foto (pages/contagem-foto.css). */
+  --acao-cta:            var(--destaque-700);
+  --acao-cta-hover:      #086356;
+  --perigo:        #B3261E;
+  --perigo-hover:  #8F1D17;
+  --foco:          var(--primaria-500);
+  --foco-anel:     0 0 0 3px rgba(47, 95, 203, .28);
+
+  /* --- navegação lateral (sobre o azul-índigo) ------------------------ */
+  --nav-fundo:      var(--primaria-900);
+  --nav-texto:      rgba(255, 255, 255, .76);
+  --nav-texto-fraco: rgba(255, 255, 255, .56);
+  --nav-hover:      rgba(255, 255, 255, .08);
+  --nav-ativo:      var(--primaria-700);
+  --nav-largura:    16.5rem;   /* cabe "Prioridades de hoje" + contador sem truncar */
+
+  /* --- operação em campo ------------------------------------ */
+  --toque-min: 48px;      /* alvo mínimo de toque na tela de contagem */
+  --header-h: 56px;       /* comporta o símbolo no tamanho mínimo da paleta (38px) com folga */
+  --bottom-nav-h: 60px;
+
+  /* --- estados sobre fundo escuro (indicador de sincronização, câmera) ---
+     Pastel saturado o bastante para ler sobre --primaria-900/preto; não são tint
+     dos semânticos acima porque contraste sobre fundo escuro pede tom mais
+     claro do que contraste sobre fundo claro exige. */
+  --sinc-ok:        #7FD8B4;  /* sincronizado; também usado no acerto da leitura por câmera */
+  --sinc-atencao:   #FFD98A;  /* enviando */
+  --sinc-alerta:    #FFC9A3;  /* offline / erro */
+  --sinc-bloqueado: #FFB1A8;  /* bloqueado */
+  --negro:          #000;     /* preto puro — só backdrop/overlay da câmera, nunca texto/UI */
+
+  /* --- camadas ---------------------------------------------- */
+  --z-dropdown: 100;
+  --z-header:   200;
+  --z-drawer:   300;
+  --z-modal:    400;
+  --z-toast:    500;
+}

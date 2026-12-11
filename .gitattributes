@@ -1,0 +1,38 @@
+# Normalização de fim de linha.
+#
+# Sem isto, um clone no Windows converte tudo para CRLF — e o
+# docker-entrypoint.sh copiado para a imagem Linux falha com
+# "bad interpreter: /bin/sh^M", um erro que não diz o que está errado.
+
+* text=auto eol=lf
+
+# Precisam obrigatoriamente de LF: são executados dentro do container.
+*.sh            text eol=lf
+Dockerfile      text eol=lf
+*.dockerfile    text eol=lf
+docker-compose*.yml text eol=lf
+.env.example    text eol=lf
+
+# Arquivos de código e configuração
+*.js    text eol=lf
+*.mjs   text eol=lf
+*.cjs   text eol=lf
+*.json  text eol=lf
+*.css   text eol=lf
+*.html  text eol=lf
+*.md    text eol=lf
+*.sql   text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+
+# Binários: nunca converter
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.webp  binary
+*.ico   binary
+*.pdf   binary
+*.woff  binary
+*.woff2 binary
+*.xlsx  binary
+*.zip   binary

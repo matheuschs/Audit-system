@@ -1,0 +1,191 @@
+/* ==========================================================================
+   Histórico de Conformidade da loja
+
+   Reaproveita o que já existe (`.metrica`, `.cartao`, `.selo`, `.tabela`,
+   `.filtros-barra`, `.trilha-ficha`). Este arquivo cobre só o que não tinha
+   equivalente: os destaques do resumo executivo, os cartões de comparação
+   entre períodos, a lista de categorias e os insights.
+   ========================================================================== */
+
+/* --- destaques do resumo executivo -----------------------------------------
+   "Melhor evolução" e "Maior atenção" lado a lado. Não são `.metrica`: o
+   valor aqui é um NOME de categoria, não um número — usar o mesmo cartão dos
+   KPIs faria um texto ocupar o lugar visual reservado a um algarismo. */
+.destaques {
+  display: grid;
+  gap: var(--e-3);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) {
+  .destaques { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.destaque {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--e-4);
+  background: var(--surface);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+}
+.destaque--ok  .destaque__valor svg { color: var(--conforme); }
+.destaque--erro .destaque__valor svg { color: var(--falta); }
+
+.destaque__rotulo {
+  font-size: var(--txt-xs);
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--texto-3);
+}
+.destaque__valor {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  font-size: var(--txt-xl);
+  font-weight: 700;
+  color: var(--texto);
+}
+
+/* --- comparação entre períodos ----------------------------------------------
+   Um cartão por par de anos. Grade que se adapta em vez de colunas fixas: uma
+   loja com 2 anos e outra com 8 usam o mesmo componente sem sobrar coluna
+   esticada nem espremer o par. */
+.comparacoes {
+  display: grid;
+  gap: var(--e-3);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) {
+  .comparacoes { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+}
+
+.comparacao {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e-2);
+  padding: var(--e-3);
+  background: var(--surface-2);
+  border: 1px solid var(--linha);
+  border-left: 3px solid var(--linha-2);
+  border-radius: var(--raio);
+}
+.comparacao--ok   { border-left-color: var(--conforme); }
+.comparacao--erro { border-left-color: var(--falta); }
+
+.comparacao__periodo {
+  font-family: var(--fonte-mono);
+  font-size: var(--txt-xs);
+  font-weight: 600;
+  color: var(--texto-2);
+}
+.comparacao__valores {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e-2);
+  font-size: var(--txt-lg);
+  font-variant-numeric: tabular-nums;
+  color: var(--texto);
+}
+.comparacao__seta { color: var(--texto-3); }
+
+/* --- lista de categorias ----------------------------------------------------
+   Grade de 4 colunas no desktop para nome, valor, direção e nota ficarem
+   alinhados verticalmente entre linhas — lidos em coluna, viram comparação;
+   soltos em flex, viram texto corrido. */
+.categorias-lista {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--e-4);
+}
+
+.categoria-linha {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--e-1) var(--e-3);
+  align-items: center;
+  padding: var(--e-3) 0;
+  border-top: 1px solid var(--linha);
+}
+.categoria-linha:first-child { border-top: none; }
+
+@media (min-width: 640px) {
+  .categoria-linha {
+    grid-template-columns: minmax(0, 1fr) 5rem 9rem minmax(0, 12rem);
+  }
+}
+
+.categoria-linha__nome { font-weight: 600; color: var(--texto); }
+.categoria-linha__valor {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* --- melhorias / deteriorações / estáveis ----------------------------------- */
+.variacoes {
+  display: grid;
+  gap: var(--e-4);
+  grid-template-columns: 1fr;
+  margin-top: var(--e-5);
+  padding-top: var(--e-4);
+  border-top: 1px solid var(--linha);
+}
+@media (min-width: 768px) {
+  .variacoes { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+}
+
+.variacoes__titulo {
+  font-size: var(--txt-xs);
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--texto-2);
+  margin-bottom: var(--e-2);
+}
+
+.variacao {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e-2);
+  font-size: var(--txt-sm);
+}
+.variacao__marca { font-weight: 700; }
+.variacao--ok      .variacao__marca { color: var(--conforme); }
+.variacao--erro    .variacao__marca { color: var(--falta); }
+.variacao--neutro  .variacao__marca { color: var(--texto-3); }
+
+/* --- insights ----------------------------------------------------------------
+   Barra lateral colorida em vez de fundo colorido: são até seis frases
+   seguidas, e seis blocos pintados transformariam a leitura num semáforo. */
+.insights {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+}
+
+.insight {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-3);
+  padding: var(--e-3);
+  background: var(--surface-2);
+  border-left: 3px solid var(--linha-2);
+  border-radius: var(--raio);
+  font-size: var(--txt-sm);
+  line-height: 1.5;
+}
+.insight__icone { margin-top: 1px; }
+
+.insight--ok      { border-left-color: var(--conforme); }
+.insight--ok      .insight__icone { color: var(--conforme); }
+.insight--atencao { border-left-color: var(--sobra); }
+.insight--atencao .insight__icone { color: var(--sobra); }
+.insight--erro    { border-left-color: var(--falta); }
+.insight--erro    .insight__icone { color: var(--falta); }
+.insight--neutro  .insight__icone { color: var(--texto-3); }

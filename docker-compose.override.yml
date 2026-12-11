@@ -1,0 +1,12 @@
+# Override LOCAL de desenvolvimento.
+#
+# Publica o PostgreSQL do container na porta 5433 do host (somente 127.0.0.1),
+# para não colidir com um PostgreSQL nativo que já use a 5432. A comunicação
+# backend -> postgres dentro da rede do compose continua em 5432, porque usa o
+# nome do serviço ("postgres:5432"), não a porta do host.
+services:
+  postgres:
+    # `!override` substitui a lista do compose base (sem ele as listas se somam
+    # e a 5432 continuaria publicada).
+    ports: !override
+      - "127.0.0.1:5433:5432"

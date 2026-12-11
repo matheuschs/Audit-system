@@ -1,0 +1,64 @@
+# Overlay de produção — imagem de produção e rede atrás do proxy de borda.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# Não substitui docker-compose.yml, soma a ele (com `!override` onde a base não
+# serve para produção). O override local de dev (docker-compose.override.yml)
+# NÃO entra quando se passa -f explicitamente — é o comportamento desejado.
+#
+# Topologia:
+#   internet → proxy de borda (stocklens_proxy, TLS + HSTS) → frontend (nginx, HTTP)
+#            → backend (API, só na rede interna) → postgres (só na rede interna)
+#
+#   - stocklens_proxy        (externa, já existente no servidor): o proxy de borda e o
+#                     frontend. O TLS termina no proxy, não aqui. O frontend é
+#                     alcançado pelo nome do container, sem publicar porta no host.
+#   - rede-inventario (interna do sistema): frontend, backend, postgres.
+#                     Postgres e backend não publicam porta nenhuma.
+#
+# Pré-requisitos no servidor:
+#   1. Rede stocklens_proxy criada:  docker network create stocklens_proxy   (se ainda não existir)
+#   2. Proxy de borda com destino http://stocklens_frontend:80 (nome do container do
+#      frontend), certificado do domínio e cabeçalho Strict-Transport-Security.
+#      O nginx do frontend não faz HSTS nem redirect para HTTPS: isso é do proxy.
+#   3. .env de produção com NODE_ENV=production, CORS_ORIGINS=https://SEU_DOMINIO
+#      e SEED_ADMIN_* preenchidos (só usados na primeira subida).
+
+networks:
+  # Rede já existente no servidor, compartilhada com o proxy de borda.
+  stocklens_proxy:
+    external: true
+  # Rede interna do sistema de inventário. Não é `internal: true` porque o
+  # backend precisa de saída para SMTP, ERP, FCM e a API de visão (OpenAI).
+  # O isolamento vem de não publicar portas e de não ligar o banco/backend à stocklens_proxy.
+  rede-inventario:
+    name: rede-inventario
+    driver: bridge
+
+services:
+  # Só o próprio sistema alcança o banco. Sem `ports` — nada no host.
+  postgres:
+    ports: !override []
+    networks: !override [rede-inventario]
+
+  backend:
+    build:
+      target: production
+    environment:
+      NODE_ENV: production
+      # Dois proxies na frente da API: proxy de borda + nginx do frontend.
+      TRUST_PROXY_HOPS: "2"
+    ports: !override []
+    networks: !override [rede-inventario]
+    # Sem os mounts de ./backend/src e ./db da base (dev): produção roda a
+    # imagem construída, não o checkout do repositório no host.
+    volumes: !override
+      - uploads:/app/uploads
+
+  # A base monta ./frontend/src e ./frontend/index.html do host para hot-edit
+  # em dev. Aqui `!override` remove esses mounts: produção serve só o conteúdo
+  # da imagem (frontend/nginx.conf, já embutido no build).
+  frontend:
+    ports: !override []
+    networks: !override [stocklens_proxy, rede-inventario]
+    volumes: !override []

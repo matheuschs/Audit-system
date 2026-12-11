@@ -1,0 +1,40 @@
+# Dependências e ambiente
+node_modules/
+npm-debug.log*
+.env
+.env.*
+!.env.example
+
+# Dados gerados em execução
+uploads/
+storage/
+*.log
+/logs/
+backups/
+db/backups/
+pgdata/
+tmp/
+*.sqlite
+*.dump
+
+*.xlsx
+*.csv
+!db/seeds/**/*.csv
+
+# Cobertura, builds e relatórios de testes
+coverage/
+.nyc_output/
+dist/
+build/
+/e2e/relatorio/
+
+# Editor e sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.swp
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+

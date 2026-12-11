@@ -1,0 +1,17 @@
+/* Aba Produtos — catálogo único de SKUs. */
+
+/* Catálogo × saldo: a diferença entre as duas importações, no topo da aba. */
+.prod-explica {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--e-4);
+}
+.prod-explica__col { display: flex; align-items: flex-start; gap: var(--e-3); }
+.prod-explica__col > svg { flex: 0 0 auto; color: var(--azul-700); margin-top: 2px; }
+.prod-explica__col p { margin: 2px 0 0; }
+.prod-explica__seta { color: var(--texto-2); display: grid; place-items: center; }
+@media (max-width: 800px) {
+  .prod-explica { grid-template-columns: minmax(0, 1fr); gap: var(--e-3); }
+  .prod-explica__seta { display: none; }
+}
+
+/* Resumo do catálogo. */
+.prod-kpis { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }

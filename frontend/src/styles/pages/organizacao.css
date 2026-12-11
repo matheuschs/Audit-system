@@ -1,0 +1,113 @@
+/**
+ * Navegação organizacional (Diretoria/Admin) — diretório executivo de
+ * gestores em `/desempenho/organizacao` (`renderOrganizacao.renderListaGestores`).
+ *
+ * Composição validada como mockup em `/mockups/equipes` antes de substituir a
+ * lista de uma coluna que existia aqui. Classes próprias (`equipes-*`) para
+ * não colidir com `.cartao-loja`/`produtos-lojas.css`, mesmo padrão visual.
+ */
+
+.equipes-filtros { align-items: center; }
+.equipes-filtros .campo:first-child { flex: 1; min-width: 12rem; }
+
+.equipes-resumo { font-variant-numeric: tabular-nums; }
+
+.equipes-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: var(--e-3);
+}
+
+.equipes-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-4);
+  cursor: pointer;
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+.equipes-card:hover,
+.equipes-card:focus-visible {
+  border-color: var(--azul-500);
+  transform: translateY(-2px);
+}
+
+.equipes-card__topo {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+}
+
+.equipes-card__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--azul-100);
+  color: var(--azul-900);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.equipes-card__nome { display: block; }
+
+.equipes-card__indicadores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--e-3);
+}
+
+.equipes-card__indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.equipes-card__indicador strong {
+  font-size: var(--txt-lg);
+  font-variant-numeric: tabular-nums;
+  color: var(--texto);
+}
+.equipes-card__indicador span {
+  font-size: var(--txt-xs);
+  color: var(--texto-3);
+}
+/* Semânticos próprios — teal é CTA/destaque, nunca "alerta". */
+.equipes-card__indicador--atencao strong { color: var(--sobra); }
+.equipes-card__indicador--erro strong { color: var(--falta); }
+
+/* Mesma altura mínima do grid de indicadores (2 linhas: valor + rótulo) —
+   sem isso o card "sem carga" fica raso e desalinha o rodapé em relação aos
+   cards vizinhos na mesma linha da grade. */
+.equipes-card__sem-carga {
+  margin: 0;
+  min-height: 4.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.equipes-card__rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3);
+  padding-top: var(--e-3);
+  border-top: 1px solid var(--linha);
+  margin-top: auto;
+}
+
+.equipes-card__ver {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-1);
+  color: var(--azul-500);
+  font-weight: 600;
+  font-size: var(--txt-sm);
+  white-space: nowrap;
+}
+
+/* Tela da equipe de um gestor: "← Equipes" no canto esquerdo e o período
+   logo ao lado, numa barra só (em vez de botão e filtro de largura total). */
+.equipe-barra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); }
+.equipe-barra .btn { flex: 0 0 auto; }
+.equipe-barra__periodo { width: auto; min-width: 11rem; height: 2.25rem; }

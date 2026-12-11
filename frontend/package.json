@@ -1,0 +1,14 @@
+{
+  "name": "stocklens-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Interface do sistema de auditoria de estoque da empresa",
+  "scripts": {
+    "dev": "node servidor-dev.js",
+    "check": "node scripts/checar-sintaxe.js",
+    "_nota_test": "Só o que é lógica pura e testável sem navegador — hoje, o decodificador de código de barras da câmera (LeitorCamera cai para ele onde a BarcodeDetector API não existe, ou seja, em todo iPhone). O resto do frontend é verificado no navegador.",
+    "test": "node --test --test-reporter=spec \"test/**/*.test.js\""
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,94 @@
+/* ==========================================================================
+   Listas de seleção (`<select>`) no visual arredondado (11/12/2026).
+
+   A lista que abre ao clicar num filtro era a do sistema operacional. O CSS de
+   "select personalizável" (`appearance: base-select`, Chrome/Edge 135+) deixa
+   estilizar o botão e a lista aberta com o mesmo vocabulário das telas novas:
+   painel arredondado com sombra, opções em pílula, a escolhida em azul-índigo.
+
+   Melhoria progressiva: dentro de `@supports`. Onde o navegador não suporta
+   (Firefox, Safari, Chrome antigo), o `<select>` nativo segue funcionando
+   exatamente como antes — nada aqui é necessário para usar o campo.
+   Só visual: nenhum valor, evento ou acessibilidade do campo muda (continua um
+   `<select>` de verdade, com teclado, leitor de tela e formulário nativos).
+   ========================================================================== */
+@supports (appearance: base-select) {
+  select,
+  select::picker(select) { appearance: base-select; }
+
+  /* --- botão fechado: o mesmo `.campo` de sempre, com o valor à esquerda e a seta à direita --- */
+  select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e-3);
+    cursor: pointer;
+  }
+  select:disabled { cursor: not-allowed; }
+  /* Chevron fino no lugar do triângulo padrão (data: URI é permitido pela CSP, `img-src`). */
+  select::picker-icon {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2325407A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    width: 16px;
+    height: 16px;
+    transition: rotate .2s ease;
+  }
+  select:open::picker-icon { rotate: 180deg; }
+
+  /* --- a lista aberta ---------------------------------------------------------------------- */
+  select::picker(select) {
+    box-sizing: border-box;
+    min-width: anchor-size(width);
+    max-height: min(22rem, 60vh);
+    margin-block: var(--e-2);
+    padding: var(--e-2);
+    border: 0;
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--texto);
+    font-size: var(--txt-sm);
+    box-shadow: 0 2px 6px rgba(27, 43, 75, .08), 0 20px 40px -12px rgba(27, 43, 75, .32);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    /* abre com um leve deslize; some sem animação */
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity .15s ease, transform .15s ease, overlay .15s allow-discrete, display .15s allow-discrete;
+  }
+  @starting-style {
+    select:open::picker(select) { opacity: 0; transform: translateY(-4px); }
+  }
+
+  /* --- opções ------------------------------------------------------------------------------ */
+  select option {
+    display: flex;
+    align-items: center;
+    gap: var(--e-2);
+    min-height: 40px;
+    padding: var(--e-2) var(--e-3);
+    border-radius: 10px;
+    font: inherit;
+    color: var(--texto);
+    cursor: pointer;
+    transition: background-color .12s ease;
+  }
+  select option:hover,
+  select option:focus-visible { background: var(--azul-100); color: var(--azul-900); outline: none; }
+  select option:checked { background: var(--azul-900); color: var(--neutro-0); font-weight: 600; }
+  select option:checked:hover { background: var(--azul-700); }
+  select option:disabled { color: var(--texto-3); cursor: not-allowed; background: transparent; }
+  /* O visto nativo some: a opção escolhida já se distingue pela cor (e pelo `aria-selected`). */
+  select option::checkmark { display: none; }
+
+  /* Opção "Todas…" (valor vazio, a primeira) fica discreta: é o estado sem filtro. */
+  select option[value=""]:not(:checked) { color: var(--texto-2); }
+
+  select optgroup { font-weight: 700; color: var(--texto-3); font-size: var(--txt-xs); letter-spacing: .06em; text-transform: uppercase; }
+  select optgroup option { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: var(--txt-sm); color: var(--texto); }
+
+  @media (pointer: coarse) {
+    select option { min-height: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    select::picker(select), select::picker-icon, select option { transition: none; }
+  }
+}

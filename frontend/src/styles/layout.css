@@ -1,0 +1,518 @@
+/* ==========================================================================
+   Layout autenticado — StockLens
+
+   Desktop (≥1024px): topo fixo + barra lateral azul-índigo, largura fixa.
+   Abaixo disso: topo fixo + a MESMA barra lateral como drawer (hambúrguer).
+   ========================================================================== */
+
+/* Link "pular para o conteúdo": invisível até receber foco pelo teclado. */
+.pular-para-conteudo {
+  position: absolute;
+  left: var(--e-3);
+  top: -100px;
+  z-index: var(--z-toast);
+  padding: var(--e-2) var(--e-4);
+  border-radius: var(--raio);
+  background: var(--surface);
+  color: var(--primaria-900);
+  font-size: var(--txt-sm);
+  font-weight: 600;
+  box-shadow: var(--sombra-lg);
+}
+.pular-para-conteudo:focus { top: var(--e-2); }
+
+body.sem-rolagem { overflow: hidden; }
+
+.shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: var(--header-h) 1fr;
+  /* `minmax(0, 1fr)`, não `1fr` implícito.
+     Uma coluna de grade `auto`/`1fr` nunca encolhe abaixo do min-content do
+     filho — então uma tabela larga demais para a tela empurrava a COLUNA, e
+     com ela o shell inteiro, fazendo a PÁGINA rolar de lado em vez de a
+     tabela rolar dentro do próprio `.tabela__scroll`. Aparecia entre 768px e
+     1023px (tablet) em Lojas, Usuários e na trilha de auditoria; abaixo de
+     768px não, porque ali a tabela vira cartão e perde a largura mínima.
+     `minmax(0, …)` devolve à coluna o direito de encolher; o overflow volta
+     para onde já estava previsto tratá-lo. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "topo"
+    "conteudo";
+}
+
+/* --- topo ----------------------------------------------------------------- */
+.shell__topo {
+  grid-area: topo;
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  padding: 0 var(--e-3) 0 var(--e-2);
+  background: var(--primaria-900);
+  color: var(--neutro-0);
+  /* Filete que separa a topbar da barra lateral (mesmo azul) sem sombra. */
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+
+.shell__menu-botao {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--raio);
+  color: var(--neutro-0);
+}
+.shell__menu-botao:hover { background: var(--nav-hover); }
+.shell__menu-botao:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(255, 255, 255, .7); }
+
+/* Símbolo (símbolo) + nome do sistema. Área livre do design system:
+   o nome fica a ~½ altura do símbolo de distância — nada encosta nele. */
+.shell__marca {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: var(--neutro-0);
+  text-decoration: none;
+  margin-right: auto;
+  padding: 0 var(--e-2);
+  border-radius: var(--raio);
+}
+/* Com o "Sem conexão" no cabeçalho, em 320px o sino e o menu do usuário eram empurrados para
+   fora da tela: só nesse caso a marca cede espaço (o nome vira reticências). */
+.shell__topo:has(.conexao:not([hidden])) .shell__marca { min-width: 0; }
+.shell__topo:has(.conexao:not([hidden])) .shell__nome { overflow: hidden; text-overflow: ellipsis; }
+.shell__marca:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(255, 255, 255, .7); }
+
+/* 38px de largura = tamanho mínimo do símbolo isolado no design system. Sem caixa,
+   sem fundo, sem efeito: o símbolo em neutro claro direto sobre o azul (versão
+   negativa prevista no design system). */
+.shell__sigla {
+  display: block;
+  width: 38px;
+  height: auto;
+  flex: 0 0 auto;
+  color: var(--fundo-suave);
+  line-height: 0;
+}
+.shell__sigla svg { width: 100%; height: auto; display: block; }
+
+.shell__nome {
+  font-size: var(--txt-md);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.shell__nome-marca { font-weight: 700; }
+
+/* --- sino de notificações --------------------------------------------------
+   Mesma mecânica do menu do usuário logo abaixo (wrapper relativo, painel
+   absoluto escondido por `hidden`) — é o único padrão de dropdown do projeto,
+   reaproveitado em vez de duplicado com pequenas diferenças. */
+.sino { position: relative; }
+
+.sino-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--falta);
+  color: var(--neutro-0);
+  font-size: var(--txt-xs);
+  font-weight: 700;
+  line-height: 1;
+  border: 2px solid var(--primaria-900);
+  pointer-events: none;
+}
+
+.sino-painel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--e-2));
+  width: 22rem;
+  max-height: 28rem;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--texto);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-lg);
+  overflow: hidden;
+  z-index: var(--z-dropdown);
+}
+
+/* Abaixo de ~480px, ancorar o painel em `right: 0` do próprio sino vaza para
+   fora da tela: o sino não fica colado na borda (o avatar do usuário vem
+   depois dele), então "22rem para a esquerda a partir daqui" passa do limite
+   esquerdo da viewport. Em vez de calcular o deslocamento exato (frágil, muda
+   se o cabeçalho ganhar mais um item), a folha vira `fixed` e usa a LARGURA
+   DA TELA como referência, não a do sino — sempre cabe, em qualquer viewport. */
+@media (max-width: 480px) {
+  .sino-painel {
+    position: fixed;
+    left: var(--e-3);
+    right: var(--e-3);
+    top: calc(var(--header-h) + var(--e-2));
+    width: auto;
+    max-height: calc(100vh - var(--header-h) - var(--e-4));
+    max-height: calc(100dvh - var(--header-h) - var(--e-4));
+  }
+}
+
+.sino-painel__cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-2);
+  padding: var(--e-3) var(--e-4);
+  border-bottom: 1px solid var(--linha);
+  flex: 0 0 auto;
+}
+.sino-painel__cabecalho strong { font-size: var(--txt-sm); }
+.sino-painel__marcar-todas {
+  font: inherit;
+  font-size: var(--txt-xs);
+  font-weight: 600;
+  color: var(--primaria-500);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: var(--e-1) var(--e-2);
+}
+.sino-painel__marcar-todas:hover { text-decoration: underline; }
+
+.sino-painel__corpo {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  min-height: 3rem;
+}
+
+.sino-painel__estado {
+  padding: var(--e-5) var(--e-4);
+  text-align: center;
+  font-size: var(--txt-sm);
+  color: var(--texto-3);
+}
+
+.sino-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-3);
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  padding: var(--e-3) var(--e-4);
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--linha);
+  cursor: pointer;
+  color: var(--texto);
+}
+.sino-item:hover { background: var(--surface-2); }
+.sino-item--nao-lida { background: var(--primaria-100); }
+.sino-item--nao-lida:hover { background: var(--primaria-100); filter: brightness(0.98); }
+
+.sino-item__icone { flex: 0 0 auto; margin-top: 2px; color: var(--texto-3); }
+
+.sino-item__texto {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.sino-item__texto strong {
+  font-size: var(--txt-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sino-item__resumo {
+  font-size: var(--txt-xs);
+  color: var(--texto-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sino-item__quando { font-size: var(--txt-xs); color: var(--texto-3); }
+
+.sino-item__ponto {
+  flex: 0 0 auto;
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: var(--primaria-500);
+  margin-top: 6px;
+}
+
+.sino-painel__rodape {
+  flex: 0 0 auto;
+  display: block;
+  text-align: center;
+  padding: var(--e-3);
+  font-size: var(--txt-sm);
+  font-weight: 600;
+  color: var(--primaria-500);
+  text-decoration: none;
+  border-top: 1px solid var(--linha);
+}
+.sino-painel__rodape:hover { background: var(--surface-2); }
+
+/* --- menu do usuário ------------------------------------------------------ */
+.menu-usuario { position: relative; }
+
+.menu-usuario__botao {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--primaria-700);
+  color: var(--neutro-0);
+  font-size: var(--txt-xs);
+  font-weight: 700;
+  letter-spacing: .02em;
+  transition: background-color .15s ease;
+}
+.menu-usuario__botao:hover { background: var(--primaria-500); }
+/* Outline genérico do reset corta estranho num círculo pequeno — anel via
+   box-shadow (mesma técnica de `.campo:focus`; cor branca porque este
+   botão vive sobre o azul-índigo da topbar, não sobre fundo claro). */
+.menu-usuario__botao:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .55);
+}
+
+.menu-usuario__lista {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--e-2));
+  min-width: 15rem;
+  background: var(--surface);
+  color: var(--texto);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-lg);
+  overflow: hidden;
+  z-index: var(--z-dropdown);
+}
+
+.menu-usuario__cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--e-3) var(--e-4);
+  border-bottom: 1px solid var(--linha);
+}
+.menu-usuario__cabecalho span { font-size: var(--txt-xs); color: var(--texto-3); }
+
+.menu-usuario__item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: var(--e-3) var(--e-4);
+  font-size: var(--txt-sm);
+  color: var(--texto);
+  text-decoration: none;
+}
+.menu-usuario__item:hover { background: var(--surface-2); }
+.menu-usuario__item--perigo { color: var(--falta); }
+
+/* --- navegação lateral (plana, por seções) ---------------------------------
+   Regras em components/layout/navegacao.js. Todos os grupos ficam visíveis
+   ao mesmo tempo, cada um sob um título em caixa alta.
+   Abaixo de 1024px o mesmo <nav> vira drawer (ver media query no fim). */
+.shell__nav {
+  grid-area: nav;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-drawer);
+  width: min(86vw, var(--nav-largura));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--nav-fundo);
+  color: var(--neutro-0);
+  padding: var(--e-4) var(--e-3) var(--e-5);
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--e-4));
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition: transform .2s cubic-bezier(.2, .7, .2, 1), visibility 0s linear .2s;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, .2) transparent;
+}
+.shell__nav.sidenav--aberta {
+  transform: none;
+  visibility: visible;
+  transition: transform .2s cubic-bezier(.2, .7, .2, 1);
+  box-shadow: var(--sombra-lg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell__nav, .shell__nav.sidenav--aberta { transition: none; }
+}
+
+.shell__veu {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-drawer) - 1);
+  background: rgba(19, 28, 51, .45);
+}
+
+.sidenav__painel { display: flex; flex-direction: column; }
+.sidenav__lista { display: flex; flex-direction: column; gap: 2px; }
+.sidenav__secao { margin-top: var(--e-5); }
+.sidenav__secao:first-child { margin-top: 0; }
+/* Atalhos no topo (sem título) e a primeira seção: um respiro a mais. */
+.sidenav__lista + .sidenav__secao { margin-top: var(--e-5); }
+
+.navitem {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--e-3);
+  border-radius: var(--raio);
+  font-size: var(--txt-sm);
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--nav-texto);
+  text-decoration: none;
+  text-align: left;
+  transition: background-color .15s ease, color .15s ease;
+}
+@media (pointer: coarse) { .navitem { min-height: 44px; } }
+.navitem:hover { background: var(--nav-hover); color: var(--neutro-0); }
+.navitem:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--primaria-900), 0 0 0 4px rgba(255, 255, 255, .65);
+}
+
+.navitem__icone { flex: 0 0 auto; opacity: .9; }
+.navitem__rotulo { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Item ativo: fundo teal mais claro + friso teal (destaque pontual da
+   marca) + texto semibold. Sempre UM só (`itemAtivo` = prefixo mais longo). */
+.navitem[aria-current="page"] {
+  background: var(--nav-ativo);
+  color: var(--neutro-0);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--destaque);
+}
+.navitem[aria-current="page"]:focus-visible {
+  box-shadow: inset 3px 0 0 var(--destaque), 0 0 0 2px var(--primaria-900), 0 0 0 4px rgba(255, 255, 255, .65);
+}
+
+/* Contador neutro (Prioridades de hoje): informa, não alarma. */
+.navitem__badge {
+  flex: 0 0 auto;
+  min-width: 1.5rem;
+  height: 1.25rem;
+  padding: 0 6px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .16);
+  color: var(--neutro-0);
+  font-size: var(--txt-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.navitem__badge[hidden] { display: none; }
+
+.sidenav__titulo {
+  margin: 0 0 var(--e-1);
+  padding: 0 var(--e-3);
+  font-size: var(--txt-xs);
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--nav-texto-fraco);
+}
+
+/* --- conteúdo ------------------------------------------------------------- */
+.shell__conteudo {
+  grid-area: conteudo;
+  padding: var(--e-4);
+  /* Teto de leitura para monitores grandes; telas densas (agenda, detalhe
+     da auditoria) liberam por `:has()` no próprio CSS de página. */
+  max-width: 92rem;
+  width: 100%;
+  min-width: 0;
+  margin: 0 auto;
+}
+.shell__conteudo:focus { outline: none; }
+
+/* Cabeçalho de página — o mesmo em todas as telas:
+   título + descrição à esquerda, ações à direita (CTA na ponta). */
+.pagina-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--e-3) var(--e-4);
+  margin-bottom: var(--e-5);
+}
+.pagina-cabecalho > :first-child { min-width: 0; flex: 1 1 20rem; }
+
+.pagina-titulo {
+  font-size: var(--txt-xl);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--primaria-900);
+}
+
+.pagina-sub { font-size: var(--txt-sm); color: var(--texto-3); margin-top: var(--e-1); max-width: 72ch; }
+.pagina-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); }
+
+/* --- desktop: barra lateral fixa ----------------------------------------- */
+@media (min-width: 1024px) {
+  .shell {
+    /* `minmax(0, 1fr)`: a coluna de conteúdo precisa poder encolher, senão a
+       barra lateral fixa mais o min-content de uma tabela larga somam mais
+       que a janela e a página inteira rola de lado. */
+    grid-template-columns: var(--nav-largura) minmax(0, 1fr);
+    grid-template-areas:
+      "topo topo"
+      "nav  conteudo";
+  }
+
+  .shell__menu-botao, .shell__veu { display: none; }
+  .shell__topo { padding-left: var(--e-4); }
+
+  .shell__nav,
+  .shell__nav.sidenav--aberta {
+    position: sticky;
+    top: var(--header-h);
+    align-self: start;
+    width: auto;
+    height: calc(100vh - var(--header-h));
+    transform: none;
+    visibility: visible;
+    transition: none;
+    box-shadow: none;
+    z-index: var(--z-header);
+    padding-top: var(--e-4);
+  }
+
+  .shell__conteudo { padding: var(--e-5) var(--e-6) var(--e-6); }
+}
+
+@media (min-width: 1600px) {
+  .shell__conteudo { padding-left: var(--e-7); padding-right: var(--e-7); }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "sl-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Automação Playwright do fluxo completo de uma auditoria no StockLens",
+  "scripts": {
+    "fluxo": "node fluxo-completo.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.64.1"
+  },
+  "license": "MIT"
+}

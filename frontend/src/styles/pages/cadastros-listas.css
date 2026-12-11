@@ -1,0 +1,111 @@
+/* ==========================================================================
+   Telas de cadastro em lista — Lojas, Regionais, Marcas, Produtos e Usuários
+   (11/12/2026). Mesma linguagem da lista de Auditorias (`.aud-*`): filtros em
+   pílula, uma linha = um cartão arredondado, selos em pílula, botões
+   arredondados e KPIs com ícone em quadrado tingido.
+
+   Escopo: tudo sob `.cad-pagina`, a classe que cada página põe no seu
+   contêiner. Só CSS — nenhuma regra, coluna ou permissão mudou. Nenhuma cor
+   literal fora das sombras (azul-900 translúcido, como em `auditorias.css`).
+   ========================================================================== */
+.cad-pagina {
+  --cd-raio: 20px;
+  --cd-sombra: 0 1px 2px rgba(27, 43, 75, .04), 0 8px 24px -12px rgba(27, 43, 75, .16);
+  --cd-sombra-hover: 0 2px 4px rgba(27, 43, 75, .06), 0 16px 32px -14px rgba(27, 43, 75, .28);
+  gap: var(--e-4);
+}
+
+/* --- botões da página --------------------------------------------------------- */
+.shell__conteudo:has(.cad-pagina) .pagina-acoes .btn { border-radius: 999px; padding-inline: var(--e-5); }
+.shell__conteudo:has(.cad-pagina) .pagina-acoes .btn--destaque {
+  min-height: 44px; box-shadow: 0 8px 18px -10px var(--acao-cta, var(--destaque));
+}
+.shell__conteudo:has(.cad-pagina) .pagina-acoes .btn--secundario,
+.cad-pagina .btn--secundario {
+  background: var(--surface); border-color: transparent; color: var(--primaria-900);
+  box-shadow: var(--cd-sombra);
+}
+.shell__conteudo:has(.cad-pagina) .pagina-acoes .btn--secundario:hover:not(:disabled),
+.cad-pagina .btn--secundario:hover:not(:disabled) { background: var(--primaria-100); box-shadow: var(--cd-sombra-hover); }
+.cad-pagina .btn { border-radius: 999px; }
+
+/* --- filtros: campos em pílula -------------------------------------------------- */
+.cad-pagina .filtros-barra { padding: 0; border: 0; background: transparent; }
+.cad-pagina .filtros-barra .rotulo { padding-left: var(--e-4); }
+.cad-pagina .filtros .campo {
+  min-height: 48px; padding-inline: var(--e-5);
+  border: 0; border-radius: 999px; box-shadow: var(--cd-sombra); background-color: var(--surface);
+}
+.cad-pagina .filtros .campo:focus { box-shadow: var(--foco-anel); }
+.cad-pagina .filtros-barra__contagem { color: var(--texto-2); }
+
+/* --- tabela: uma linha, um cartão ------------------------------------------------ */
+.cad-pagina .tabela-wrapper { background: transparent; border: 0; border-radius: 0; overflow: visible; }
+.cad-pagina .tabela__rodape {
+  margin-top: var(--e-3); border: 0; border-radius: var(--cd-raio);
+  background: var(--surface); box-shadow: var(--cd-sombra);
+}
+.cad-pagina .tabela__scroll { padding-bottom: var(--e-1); }
+
+@media (min-width: 768px) {
+  .cad-pagina .tabela { border-collapse: separate; border-spacing: 0 var(--e-3); margin-top: calc(var(--e-3) * -1); }
+  .cad-pagina .tabela thead th {
+    background: transparent; border-bottom: 0; color: var(--texto-3); padding-top: 0; padding-bottom: 0;
+  }
+  .cad-pagina .tabela thead th:first-child { padding-left: var(--e-6); }
+  .cad-pagina .tabela tbody td {
+    padding-block: var(--e-4); border-bottom: 0; background: var(--surface);
+    box-shadow: 0 10px 16px -14px rgba(27, 43, 75, .32);
+  }
+  .cad-pagina .tabela tbody td:first-child { padding-left: var(--e-6); border-radius: var(--cd-raio) 0 0 var(--cd-raio); }
+  .cad-pagina .tabela tbody td:last-child { padding-right: var(--e-5); border-radius: 0 var(--cd-raio) var(--cd-raio) 0; }
+  /* O hover da linha clicável precisa vencer o fundo branco acima. */
+  .cad-pagina .tabela__linha--clicavel:hover td { background: var(--primaria-50); }
+}
+.cad-pagina .tabela .selo { padding: 4px var(--e-3); font-weight: 600; max-width: 100%; }
+.cad-pagina .tabela .selo::before {
+  content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: 0 0 auto;
+}
+.cad-pagina .tabela .chip { border-radius: 999px; padding: 2px var(--e-3); }
+.cad-pagina .tabela td strong { color: var(--texto); }
+
+/* --- celular: cada linha é um cartão arredondado --------------------------------- */
+@media (max-width: 767px) {
+  .cad-pagina .tabela tbody tr {
+    margin-bottom: var(--e-3); padding: var(--e-3) 0; border: 0;
+    border-radius: var(--cd-raio); background: var(--surface); box-shadow: var(--cd-sombra);
+  }
+}
+
+/* --- Produtos: explicação e KPIs -------------------------------------------------- */
+.cad-pagina .prod-explica { border: 0; border-radius: var(--cd-raio); box-shadow: var(--cd-sombra); padding: var(--e-5) var(--e-6); }
+.cad-pagina .prod-explica__col > svg {
+  box-sizing: border-box; width: 2.75rem; height: 2.75rem; padding: .7rem; margin-top: 0;
+  border-radius: 14px; background: var(--primaria-100); color: var(--primaria-700);
+}
+.cad-pagina .prod-kpis { gap: var(--e-4); }
+.cad-pagina .prod-kpis .metrica {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--e-4); row-gap: 2px;
+  align-items: center; align-content: center; text-align: left;
+  border: 0; border-radius: var(--cd-raio); box-shadow: var(--cd-sombra); padding: var(--e-4) var(--e-5);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.cad-pagina .prod-kpis .metrica--link:hover,
+.cad-pagina .prod-kpis .metrica--link:focus-visible { transform: translateY(-2px); box-shadow: var(--cd-sombra-hover); }
+.cad-pagina .prod-kpis .metrica__cabecalho { display: contents; }
+.cad-pagina .prod-kpis .metrica__cabecalho .metrica__icone {
+  grid-column: 1; grid-row: 1 / span 3; align-self: center; box-sizing: border-box;
+  width: 3rem; height: 3rem; padding: .8rem; border-radius: 16px; background: var(--primaria-100); color: var(--primaria-700);
+}
+.cad-pagina .prod-kpis .metrica__rotulo,
+.cad-pagina .prod-kpis .metrica__valor,
+.cad-pagina .prod-kpis .metrica > .sub { grid-column: 2; }
+.cad-pagina .prod-kpis .metrica__valor { font-size: var(--txt-2xl); margin-top: 0; }
+.cad-pagina .prod-kpis .metrica--ok .metrica__icone { background: var(--conforme-100); color: var(--conforme-texto); }
+.cad-pagina .prod-kpis .metrica--atencao .metrica__icone { background: var(--atencao-100); color: var(--atencao-texto); }
+.cad-pagina .prod-kpis .metrica--erro .metrica__icone { background: var(--falta-100); color: var(--crit-critica); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cad-pagina .prod-kpis .metrica { transition: none; }
+  .cad-pagina .prod-kpis .metrica--link:hover { transform: none; }
+}

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1B2B4B">
+  <meta name="description" content="Auditoria física de estoque">
+  <title>StockLens</title>
+
+  <link rel="manifest" href="/manifest.webmanifest">
+  <!-- Favicon e ícones de PWA: símbolo próprio do StockLens (assets/brand/). -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
+  <link rel="apple-touch-icon" href="/icon-512.png">
+  <!-- Identidade visual do StockLens (docs/design-system.md). Fonte do sistema, sem CDN externa. -->
+  <link rel="stylesheet" href="/src/styles/tokens.css">
+  <link rel="stylesheet" href="/src/styles/reset.css">
+  <link rel="stylesheet" href="/src/styles/base.css">
+  <link rel="stylesheet" href="/src/styles/layout.css">
+  <link rel="stylesheet" href="/src/styles/components.css">
+  <link rel="stylesheet" href="/src/styles/icones.css">
+  <link rel="stylesheet" href="/src/styles/dados.css">
+  <link rel="stylesheet" href="/src/styles/pages/central.css">
+  <link rel="stylesheet" href="/src/styles/pages/central-cockpit.css">
+  <link rel="stylesheet" href="/src/styles/pages/central-executiva.css">
+  <link rel="stylesheet" href="/src/styles/pages/prioridades.css">
+  <link rel="stylesheet" href="/src/styles/pages/rede.css">
+  <link rel="stylesheet" href="/src/styles/pages/login.css">
+  <link rel="stylesheet" href="/src/styles/pages/contagem.css">
+  <link rel="stylesheet" href="/src/styles/pages/contagem-foto.css">
+  <link rel="stylesheet" href="/src/styles/pages/divergencias.css">
+  <link rel="stylesheet" href="/src/styles/pages/indicadores.css">
+  <!-- Aba Equipes: desempenho de pessoas (`/desempenho/organizacao`), escopo `ed-*`. -->
+  <link rel="stylesheet" href="/src/styles/pages/equipes-desempenho.css">
+  <link rel="stylesheet" href="/src/styles/pages/importacao.css">
+  <link rel="stylesheet" href="/src/styles/pages/logs.css">
+  <link rel="stylesheet" href="/src/styles/pages/historico.css">
+  <link rel="stylesheet" href="/src/styles/pages/notificacoes.css">
+  <link rel="stylesheet" href="/src/styles/pages/agenda.css">
+  <!-- T09 (Lista de Auditorias). Depois de `divergencias.css`, que define
+       `.metricas--compactas` reusado aqui. -->
+  <link rel="stylesheet" href="/src/styles/pages/auditorias.css">
+  <!-- T27/T28/T29 (tratativa: justificativa, avaliação, evidências). Depois
+       de `importacao.css`, cujas classes `.upload-*` são reusadas aqui. -->
+  <link rel="stylesheet" href="/src/styles/pages/tratativa.css">
+  <!-- T10 (Nova Auditoria). -->
+  <link rel="stylesheet" href="/src/styles/pages/auditoria-nova.css">
+  <!-- T11 (Detalhe da Auditoria); tudo escopado sob `.aud-det*`. Depois de
+       `divergencias.css`, que define `.indicadores-resumo`/`.metrica`
+       reusadas aqui. -->
+  <link rel="stylesheet" href="/src/styles/pages/auditoria-detalhe.css">
+  <!-- T30-T35 (encerramento, aprovação, reabertura, timeline). Depois de
+       `tratativa.css`, cujas classes `.trat-timeline`/`.trat-contador` são
+       reusadas aqui, e de `dados.css`, que define `.passos`/`.aviso`/`.cartao`. -->
+  <link rel="stylesheet" href="/src/styles/pages/encerramento.css">
+  <!-- Contagem por Setores (S01-S07, mockup em validação). Depois de
+       `tratativa.css`, cuja `.trat-mockup-barra` (seletor de cenário) é
+       reusada aqui, e de `auditoria-detalhe.css`, cujas `.aud-det__trilha`/
+       `.aud-det__titulo-linha` são reusadas via `detalheTrilha.js`. -->
+  <link rel="stylesheet" href="/src/styles/pages/setores.css">
+  <!-- Importação em massa de usuários. Depois de `importacao.css` e
+       `dados.css`, cujas `.upload-*`/`.passos`/`.tabela`/`.metrica` são
+       reusadas aqui; só o que não existia antes (seleção em massa, rodapé
+       fixo de confirmação) fica em `usuarios-importacao.css`. -->
+  <link rel="stylesheet" href="/src/styles/pages/usuarios-importacao.css">
+  <!-- Importação em massa de lojas. Mesmo raciocínio de
+       `usuarios-importacao.css`, acima: só o que não existia antes. -->
+  <link rel="stylesheet" href="/src/styles/pages/lojas-importacao.css">
+  <!-- Redesenho da tela de Configurações: navegação lateral por categoria +
+       linhas compactas, editores dedicados de pesos/lista. Depois de
+       `notificacoes.css`, cujo `.regras-layout`/`.interruptor` inspiram o
+       layout e são reaproveitados (o `.interruptor` é importado direto). -->
+  <link rel="stylesheet" href="/src/styles/pages/configuracoes.css">
+  <!-- Home do perfil AUDITOR ("Meu Desempenho"). Depois de `dados.css` e
+       `components.css`, cujas `.metricas`/`.metrica`/`.cartao`/`.grade` são
+       reaproveitadas aqui. -->
+  <link rel="stylesheet" href="/src/styles/pages/meu-desempenho-home.css">
+  <!-- Aba Produtos: catálogo único de SKUs. -->
+  <link rel="stylesheet" href="/src/styles/pages/produtos.css">
+  <!-- Lojas, Regionais, Marcas, Produtos e Usuários no visual arredondado (escopo `.cad-pagina`). -->
+  <link rel="stylesheet" href="/src/styles/pages/cadastros-listas.css">
+  <!-- Mapeamento da auditoria (`/auditorias/:id/mapeamento`), escopo `mp-*`. -->
+  <link rel="stylesheet" href="/src/styles/pages/mapeamento.css">
+  <!-- Navegação organizacional (Diretoria/Admin): diretório executivo de
+       gestores em `/desempenho/organizacao`, composição validada como
+       mockup antes de substituir a lista de uma coluna que existia aqui. -->
+  <link rel="stylesheet" href="/src/styles/pages/organizacao.css">
+  <!-- Minhas auditorias: tela inicial do Auditor (escopo `ma-*`). -->
+  <link rel="stylesheet" href="/src/styles/pages/minhas-auditorias.css">
+  <link rel="stylesheet" href="/src/styles/pages/evolucao-loja.css">
+  <link rel="stylesheet" href="/src/styles/pages/conformidade.css">
+  <!-- Fluxo do auditor (setores, bipagem, timeline, encerramento, mapeamento, divergências) no visual arredondado. Por último, para sobrescrever contagem.css, setores.css, mapeamento.css e encerramento.css. -->
+  <link rel="stylesheet" href="/src/styles/pages/fluxo-auditor-visual.css">
+  <!-- Lista aberta dos selects (visual arredondado, melhoria progressiva). -->
+  <link rel="stylesheet" href="/src/styles/selects-visual.css">
+  <!-- Lista de lojas dos campos de busca de loja. -->
+  <link rel="stylesheet" href="/src/styles/lista-lojas.css">
+</head>
+<body>
+  <div id="app" data-estado="carregando">
+    <div class="boot">
+      <div class="boot__marca">StockLens</div>
+      <p class="boot__msg" id="boot-msg">Carregando…</p>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

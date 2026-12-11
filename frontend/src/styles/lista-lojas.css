@@ -1,0 +1,112 @@
+/* ==========================================================================
+   Lista de lojas dos campos de busca (`components/ui/listaDeLojas.js`) e a
+   lista do campo de loja dos formulários (`.busca-loja__*`), no visual
+   arredondado das telas novas: painel com sombra, itens em pílula, ícone em
+   quadrado tingido, canal em selo. Só estilo — a lógica não muda.
+   ========================================================================== */
+
+/* --- a lista flutuante (popover do topo da página) ----------------------------- */
+.lista-lojas {
+  position: fixed;
+  inset: auto;               /* o popover padrão centraliza: aqui a posição vem do JS */
+  margin: 0;
+  box-sizing: border-box;
+  padding: var(--e-2);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  border: 0;
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--texto);
+  box-shadow: 0 2px 6px rgba(27, 43, 75, .08), 0 20px 44px -12px rgba(27, 43, 75, .34);
+}
+.lista-lojas[hidden] { display: none; }
+
+.lista-lojas__item {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  padding: var(--e-2) var(--e-3);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background-color .12s ease;
+}
+.lista-lojas__item--ativo { background: var(--primaria-100); }
+.lista-lojas__icone {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 12px;
+  background: var(--primaria-100);
+  color: var(--primaria-700);
+}
+.lista-lojas__item--ativo .lista-lojas__icone { background: var(--primaria-900); color: var(--neutro-0); }
+
+.lista-lojas__texto { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.lista-lojas__nome {
+  font-size: var(--txt-sm);
+  color: var(--texto);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lista-lojas__nome strong { color: var(--primaria-900); font-variant-numeric: tabular-nums; }
+.lista-lojas__sub {
+  font-size: var(--txt-xs);
+  color: var(--texto-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lista-lojas mark {
+  background: var(--destaque-100);
+  color: inherit;
+  border-radius: 4px;
+  padding: 0 1px;
+}
+.lista-lojas__canal,
+.lista-lojas__inativa {
+  flex: 0 0 auto;
+  padding: 2px var(--e-3);
+  border-radius: 999px;
+  font-size: var(--txt-xs);
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.lista-lojas__canal { background: var(--surface-2); color: var(--texto-2); }
+.lista-lojas__inativa { background: var(--atencao-100); color: var(--atencao-texto); letter-spacing: 0; }
+
+.lista-lojas__aviso {
+  padding: var(--e-4);
+  text-align: center;
+  font-size: var(--txt-sm);
+  color: var(--texto-2);
+}
+.lista-lojas__aviso--rodape {
+  padding: var(--e-2) var(--e-3) var(--e-1);
+  font-size: var(--txt-xs);
+  color: var(--texto-3);
+  border-top: 1px solid var(--surface-2);
+  margin-top: var(--e-1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lista-lojas:popover-open { animation: lista-lojas-entra .14s ease-out; }
+}
+@keyframes lista-lojas-entra {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+/* --- lista do campo de loja dos formulários (Nova auditoria, painel) --------------- */
+.busca-loja__lista {
+  padding: var(--e-2);
+  border: 0;
+  border-radius: 20px;
+  box-shadow: 0 2px 6px rgba(27, 43, 75, .08), 0 20px 44px -12px rgba(27, 43, 75, .34);
+  scrollbar-width: thin;
+}
+.busca-loja__item, .busca-loja__vazio { padding: var(--e-3) var(--e-4); border-radius: 12px; }
+.busca-loja__item:hover, .busca-loja__item--ativo { background: var(--primaria-100); color: var(--primaria-900); }
+.busca-loja__item[aria-selected="true"] { background: var(--primaria-900); color: var(--neutro-0); font-weight: 600; }

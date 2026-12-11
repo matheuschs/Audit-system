@@ -1,0 +1,881 @@
+<title>Arquitetura StockLens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Spectral:wght@400;600;700&display=swap">
+
+<style>
+:root{
+  --ground:#F4F6F9;
+  --surface:#FFFFFF;
+  --surface-2:#EAEFF5;
+  --ink:#0E1929;
+  --ink-2:#42536A;
+  --ink-3:#6D7F96;
+  --line:#DCE3EC;
+  --line-2:#C2CDDA;
+  --deep:#0B2545;
+  --accent:#1B6CA8;
+  --accent-soft:#E3EDF7;
+  --ok:#0F7452;
+  --falta:#AE352A;
+  --sobra:#8F6209;
+  --critica:#7B1A1A;
+  --shadow:0 1px 2px rgba(11,37,69,.06), 0 8px 24px -16px rgba(11,37,69,.28);
+
+  --f-display:"Spectral", Georgia, "Times New Roman", serif;
+  --f-body:"Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --col:72rem;
+  --read:64ch;
+}
+
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0A1220;
+    --surface:#101B2B;
+    --surface-2:#17253A;
+    --ink:#E8EEF6;
+    --ink-2:#A9B8CB;
+    --ink-3:#7E8FA6;
+    --line:#213349;
+    --line-2:#2E455F;
+    --deep:#93BAE0;
+    --accent:#6BAAE0;
+    --accent-soft:#152A41;
+    --ok:#41B98D;
+    --falta:#E97F73;
+    --sobra:#D3A244;
+    --critica:#F19090;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 28px -18px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0A1220;
+  --surface:#101B2B;
+  --surface-2:#17253A;
+  --ink:#E8EEF6;
+  --ink-2:#A9B8CB;
+  --ink-3:#7E8FA6;
+  --line:#213349;
+  --line-2:#2E455F;
+  --deep:#93BAE0;
+  --accent:#6BAAE0;
+  --accent-soft:#152A41;
+  --ok:#41B98D;
+  --falta:#E97F73;
+  --sobra:#D3A244;
+  --critica:#F19090;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 28px -18px rgba(0,0,0,.8);
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--ink);
+  font-family:var(--f-body);
+  font-size:16px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent);}
+h1,h2,h3,h4{text-wrap:balance;margin:0;}
+
+/* ---------- shell ---------- */
+.wrap{max-width:var(--col);margin:0 auto;padding:0 1.5rem;}
+
+.masthead{
+  border-bottom:1px solid var(--line);
+  background:var(--surface);
+}
+.masthead .wrap{padding-top:3.5rem;padding-bottom:2.25rem;}
+.eyebrow{
+  font-family:var(--f-mono);
+  font-size:.72rem;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+  margin-bottom:1.1rem;
+}
+h1{
+  font-family:var(--f-display);
+  font-weight:700;
+  font-size:clamp(2.4rem,6vw,3.9rem);
+  line-height:1.02;
+  letter-spacing:-.02em;
+  color:var(--deep);
+}
+.dek{
+  margin-top:1rem;
+  max-width:var(--read);
+  font-size:1.075rem;
+  color:var(--ink-2);
+}
+.dek strong{color:var(--ink);font-weight:600;}
+
+.metastrip{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));
+  gap:1px;
+  margin-top:2.25rem;
+  background:var(--line);
+  border:1px solid var(--line);
+  border-radius:3px;
+  overflow:hidden;
+}
+.metastrip div{background:var(--surface);padding:.85rem 1rem;}
+.metastrip dt{
+  font-family:var(--f-mono);font-size:.66rem;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--ink-3);margin:0 0 .3rem;
+}
+.metastrip dd{margin:0;font-weight:600;font-size:.95rem;font-variant-numeric:tabular-nums;}
+
+/* ---------- sticky index ---------- */
+.index{
+  position:sticky;top:0;z-index:20;
+  background:color-mix(in srgb, var(--ground) 88%, transparent);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.index .wrap{
+  display:flex;gap:.25rem;overflow-x:auto;padding-top:.4rem;padding-bottom:.4rem;
+  scrollbar-width:thin;
+}
+.index a{
+  flex:0 0 auto;
+  font-family:var(--f-mono);font-size:.72rem;letter-spacing:.05em;
+  color:var(--ink-3);text-decoration:none;
+  padding:.4rem .6rem;border-radius:3px;white-space:nowrap;
+}
+.index a:hover{color:var(--ink);background:var(--surface-2);}
+.index a:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+
+/* ---------- sections ---------- */
+section{padding:3.75rem 0 .5rem;}
+section + section{border-top:1px solid var(--line);margin-top:3.25rem;}
+.shead{display:flex;align-items:baseline;gap:.9rem;margin-bottom:1.5rem;}
+.snum{
+  font-family:var(--f-mono);font-size:.75rem;font-weight:600;
+  color:var(--accent);letter-spacing:.08em;padding-top:.35rem;
+}
+h2{
+  font-family:var(--f-display);font-weight:700;
+  font-size:clamp(1.6rem,3.4vw,2.15rem);line-height:1.12;
+  letter-spacing:-.015em;color:var(--deep);
+}
+.lede{max-width:var(--read);color:var(--ink-2);margin:0 0 1.75rem;}
+h3{
+  font-family:var(--f-body);font-weight:600;font-size:1.02rem;
+  letter-spacing:-.005em;margin-bottom:.4rem;
+}
+p{margin:0 0 1rem;}
+
+/* ---------- pillars ---------- */
+.pillars{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden;}
+@media(min-width:44rem){.pillars{grid-template-columns:repeat(2,1fr);}}
+.pillar{background:var(--surface);padding:1.35rem 1.4rem;}
+.pillar .k{
+  font-family:var(--f-mono);font-size:.68rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:.55rem;
+}
+.pillar p{margin:0;font-size:.94rem;color:var(--ink-2);}
+.pillar strong{color:var(--ink);}
+
+/* ---------- generic card ---------- */
+.card{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:4px;padding:1.35rem 1.4rem;box-shadow:var(--shadow);
+}
+.grid2{display:grid;gap:1rem;}
+@media(min-width:50rem){.grid2{grid-template-columns:repeat(2,1fr);}}
+.grid3{display:grid;gap:1rem;}
+@media(min-width:50rem){.grid3{grid-template-columns:repeat(3,1fr);}}
+
+/* ---------- stack diagram ---------- */
+.stack{display:flex;flex-direction:column;gap:.5rem;}
+.tier{
+  background:var(--surface);border:1px solid var(--line);border-radius:4px;
+  padding:.9rem 1.1rem;position:relative;
+}
+.tier::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  border-radius:4px 0 0 4px;background:var(--line-2);
+}
+.tier.t-client::before{background:var(--accent);}
+.tier.t-api::before{background:var(--deep);}
+.tier.t-db::before{background:var(--ok);}
+.tier .tl{
+  font-family:var(--f-mono);font-size:.67rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-3);margin-bottom:.4rem;
+}
+.tier .tb{font-size:.92rem;color:var(--ink-2);}
+.tier .tb b{color:var(--ink);font-weight:600;}
+.chain{
+  display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.55rem;
+  font-family:var(--f-mono);font-size:.72rem;
+}
+.chain span{
+  background:var(--surface-2);border:1px solid var(--line);
+  padding:.16rem .48rem;border-radius:3px;color:var(--ink-2);
+}
+.arrowdown{
+  text-align:center;color:var(--ink-3);font-family:var(--f-mono);
+  font-size:.8rem;line-height:1;
+}
+
+/* ---------- tables ---------- */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:4px;background:var(--surface);}
+table{border-collapse:collapse;width:100%;min-width:34rem;font-size:.9rem;}
+th,td{text-align:left;padding:.7rem .9rem;border-bottom:1px solid var(--line);vertical-align:top;}
+thead th{
+  font-family:var(--f-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink-3);font-weight:500;background:var(--surface-2);
+  position:sticky;top:0;
+}
+tbody tr:last-child td{border-bottom:0;}
+td.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--f-mono);}
+code, .mono{font-family:var(--f-mono);font-size:.86em;}
+td code{background:var(--surface-2);padding:.08rem .3rem;border-radius:3px;}
+
+/* ---------- status flow ---------- */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;font-family:var(--f-mono);font-size:.74rem;}
+.st{
+  border:1px solid var(--line-2);border-radius:3px;padding:.3rem .55rem;
+  background:var(--surface);white-space:nowrap;
+}
+.st.s-live{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);font-weight:600;}
+.st.s-end{border-color:var(--ok);color:var(--ok);}
+.st.s-dead{border-color:var(--line);color:var(--ink-3);}
+.sep{color:var(--ink-3);}
+
+/* ---------- badges ---------- */
+.tag{
+  display:inline-block;font-family:var(--f-mono);font-size:.66rem;letter-spacing:.09em;
+  text-transform:uppercase;padding:.16rem .45rem;border-radius:3px;
+  border:1px solid currentColor;font-weight:600;white-space:nowrap;
+}
+.t-crit{color:var(--critica);}
+.t-alto{color:var(--falta);}
+.t-med{color:var(--sobra);}
+.t-baixo{color:var(--ok);}
+.t-neutral{color:var(--ink-3);}
+
+/* ---------- risk rows ---------- */
+.risk{
+  display:grid;gap:.35rem .9rem;background:var(--surface);
+  border:1px solid var(--line);border-radius:4px;padding:1.05rem 1.2rem;
+}
+@media(min-width:44rem){.risk{grid-template-columns:auto 1fr auto;align-items:start;}}
+.risk .rid{font-family:var(--f-mono);font-size:.78rem;font-weight:600;color:var(--ink-3);padding-top:.12rem;}
+.risk h3{margin:0 0 .3rem;}
+.risk p{margin:0;font-size:.92rem;color:var(--ink-2);}
+.risk .fix{margin-top:.45rem;font-size:.88rem;color:var(--ink-2);}
+.risk .fix b{
+  font-family:var(--f-mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-3);font-weight:500;display:block;margin-bottom:.15rem;
+}
+.risklist{display:flex;flex-direction:column;gap:.75rem;}
+
+/* ---------- phases ---------- */
+.phase{
+  display:grid;grid-template-columns:2.2rem 1fr;gap:.2rem .9rem;
+  padding:.85rem 0;border-bottom:1px solid var(--line);
+}
+@media(min-width:50rem){
+  .phase{grid-template-columns:2.2rem 15rem 1fr 4.5rem;align-items:center;gap:1rem;}
+}
+.phase:last-child{border-bottom:0;}
+.pnum{font-family:var(--f-mono);font-size:.8rem;color:var(--accent);font-weight:600;}
+.pname{font-weight:600;font-size:.96rem;}
+.pname small{display:block;font-weight:400;font-size:.84rem;color:var(--ink-3);}
+.bar{height:7px;border-radius:4px;background:var(--surface-2);overflow:hidden;grid-column:1/-1;}
+@media(min-width:50rem){.bar{grid-column:auto;}}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px;}
+.bar i.hl{background:var(--deep);}
+.pdur{
+  font-family:var(--f-mono);font-size:.8rem;color:var(--ink-2);
+  font-variant-numeric:tabular-nums;
+}
+@media(min-width:50rem){.pdur{text-align:right;}}
+
+/* ---------- callout ---------- */
+.callout{
+  border-left:3px solid var(--accent);background:var(--accent-soft);
+  padding:1.05rem 1.25rem;border-radius:0 4px 4px 0;margin:1.5rem 0;
+}
+.callout p{margin:0;font-size:.95rem;color:var(--ink-2);}
+.callout p + p{margin-top:.6rem;}
+.callout b{color:var(--ink);}
+
+/* ---------- formula ---------- */
+.formula{
+  font-family:var(--f-mono);font-size:.85rem;line-height:1.75;
+  background:var(--surface-2);border:1px solid var(--line);
+  border-radius:4px;padding:.9rem 1.05rem;overflow-x:auto;color:var(--ink-2);
+  white-space:pre;
+}
+.formula b{color:var(--ink);font-weight:600;}
+
+ul.tick{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.55rem;}
+ul.tick li{
+  padding-left:1.4rem;position:relative;font-size:.94rem;color:var(--ink-2);
+}
+ul.tick li::before{
+  content:"—";position:absolute;left:0;color:var(--accent);font-family:var(--f-mono);
+}
+ul.tick li b{color:var(--ink);font-weight:600;}
+
+footer{
+  margin-top:4rem;border-top:1px solid var(--line);
+  background:var(--surface);
+}
+footer .wrap{padding-top:2rem;padding-bottom:3rem;}
+footer p{font-size:.88rem;color:var(--ink-3);margin:0;}
+
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;}}
+</style>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Empresa Exemplo · Planejamento técnico</div>
+    <h1>StockLens</h1>
+    <p class="dek">Sistema de auditoria física de estoque das lojas. <strong>Não é um sistema de estoque</strong> — é um sistema de rastreabilidade, evidência e gestão de risco de inventário. Este documento consolida arquitetura, modelo de dados, regras de negócio, riscos e plano de execução antes de qualquer linha de código.</p>
+    <dl class="metastrip">
+      <div><dt>Stack</dt><dd>JS puro · Node · PostgreSQL</dd></div>
+      <div><dt>Tabelas</dt><dd>57</dd></div>
+      <div><dt>Regras (RN)</dt><dd>49</dd></div>
+      <div><dt>Riscos mapeados</dt><dd>22</dd></div>
+      <div><dt>Fases</dt><dd>8</dd></div>
+      <div><dt>Até o piloto</dt><dd>~42 dias úteis</dd></div>
+    </dl>
+  </div>
+</header>
+
+<nav class="index" aria-label="Índice">
+  <div class="wrap">
+    <a href="#pilares">Pilares</a>
+    <a href="#arquitetura">Arquitetura</a>
+    <a href="#dados">Modelo de dados</a>
+    <a href="#status">Máquina de estados</a>
+    <a href="#regras">Regras críticas</a>
+    <a href="#indicadores">Indicadores</a>
+    <a href="#riscos">Riscos</a>
+    <a href="#fases">Plano de fases</a>
+    <a href="#decisoes">Decisões pendentes</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="pilares">
+    <div class="shead"><span class="snum">01</span><h2>Os cinco pilares</h2></div>
+    <p class="lede">Tudo o que vem depois deriva destas cinco decisões. Elas são o critério para aceitar ou rejeitar qualquer alternativa técnica ao longo do projeto.</p>
+    <div class="pillars">
+      <div class="pillar">
+        <span class="k">Pilar 01 · Contagem cega</span>
+        <p><strong>Contagem cega é segurança, não interface.</strong> A quantidade esperada não sai do banco durante a contagem — a query nem seleciona a coluna. Esconder no CSS ou no JavaScript é inaceitável: qualquer auditor abre o DevTools.</p>
+      </div>
+      <div class="pillar">
+        <span class="k">Pilar 02 · Offline</span>
+        <p><strong>Nenhuma bipagem se perde.</strong> IndexedDB antes da rede, UUID gerado no dispositivo, sincronização em lote idempotente. O estoque não tem Wi-Fi, e a UI nunca espera resposta do servidor.</p>
+      </div>
+      <div class="pillar">
+        <span class="k">Pilar 03 · Imutabilidade</span>
+        <p><strong>Fato bruto é imutável.</strong> Snapshot, bipagens e movimentações nunca são alterados. Correção de leitura errada é estorno com quantidade negativa, nunca <code>DELETE</code> — quem errou e quem corrigiu permanecem no histórico.</p>
+      </div>
+      <div class="pillar">
+        <span class="k">Pilar 04 · Parâmetros congelados</span>
+        <p><strong>Parâmetro é congelado na auditoria.</strong> Alterar a faixa de criticidade hoje não pode mudar o resultado de uma auditoria de agosto. Auditoria finalizada é fotografia, não consulta ao vivo.</p>
+      </div>
+      <div class="pillar" style="grid-column:1/-1">
+        <span class="k">Pilar 05 · Rastreabilidade</span>
+        <p><strong>Nada muda sem histórico.</strong> Status, justificativa, aprovação e reabertura registram autor, data, IP e os valores anterior e novo. O status nunca é sobrescrito sem uma linha correspondente no histórico — as duas escritas ocorrem na mesma transação.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="arquitetura">
+    <div class="shead"><span class="snum">02</span><h2>Arquitetura</h2></div>
+    <p class="lede">Três camadas, sem dependências supérfluas. O cache de dashboards é plugável (memória por padrão; driver Redis escrito, não validado), e os jobs rodam dentro do processo da API: worker separado fica para quando o volume justificar.</p>
+
+    <div class="stack">
+      <div class="tier t-client">
+        <div class="tl">Clientes</div>
+        <div class="tb"><b>Mobile / tablet / coletor</b> — tela de contagem, PWA com IndexedDB e fila de sincronização. <b>Desktop</b> — gestão, análise e diretoria.</div>
+        <div class="chain"><span>ES Modules</span><span>Componentes próprios</span><span>Store observable</span><span>Service Worker</span><span>Sem framework</span></div>
+      </div>
+      <div class="arrowdown">↓ &nbsp;HTTPS · JSON · lotes idempotentes</div>
+      <div class="tier t-api">
+        <div class="tl">API — Node.js + Express</div>
+        <div class="tb">Camadas rígidas. Rota não conhece SQL; service não conhece <code>req</code>/<code>res</code>; repositório não conhece regra de negócio.</div>
+        <div class="chain"><span>routes</span><span>middlewares</span><span>validators</span><span>controllers</span><span>services</span><span>repositories</span><span>serializers</span></div>
+      </div>
+      <div class="arrowdown">↓ &nbsp;pool de conexões · transações · advisory locks</div>
+      <div class="tier t-db">
+        <div class="tl">PostgreSQL 16</div>
+        <div class="tb">SQL explícito, <b>sem ORM</b>. O sistema faz <code>COPY</code> de 50 mil linhas, <code>INSERT … ON CONFLICT</code> em lote e agregações analíticas — pontos em que ORMs atrapalham e escondem N+1.</div>
+        <div class="chain"><span>node-pg-migrate</span><span>NUMERIC, nunca FLOAT</span><span>TIMESTAMPTZ</span><span>índices parciais</span><span>triggers de imutabilidade</span></div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <p><b>Por que JavaScript puro se sustenta aqui.</b> A tela de contagem é um campo de texto, um contador e uma barra de progresso — nenhum framework agrega valor nisso. Nas tabelas de milhares de itens, manipulação direta de DOM com <code>&lt;template&gt;</code> e <code>cloneNode</code> é mais rápida que virtual DOM. O custo aparece em formulários complexos, e a mitigação é a arquitetura de componentes com contrato explícito: <code>render / mount / destroy</code>.</p>
+    </div>
+
+    <div class="grid3" style="margin-top:1.5rem">
+      <div class="card">
+        <h3>Contagem cega em 3 camadas</h3>
+        <ul class="tick">
+          <li>A <b>query não seleciona</b> as colunas proibidas</li>
+          <li>Serializer com <b>whitelist</b> explícita de campos</li>
+          <li>Teste de integração que <b>varre o JSON</b> e falha se achar chave proibida</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Autorização em 2 dimensões</h3>
+        <p style="font-size:.92rem;color:var(--ink-2)">Perfil sozinho não basta: o Gestor da loja 17908 não pode ver a loja 20114.</p>
+        <div class="formula" style="font-size:.78rem">permissão = <b>o quê</b> × <b>sobre qual escopo</b>
+            (ação)     (GLOBAL|REGIONAL|LOJA)</div>
+      </div>
+      <div class="card">
+        <h3>Concorrência</h3>
+        <ul class="tick">
+          <li>Soma atômica via <b><code>ON CONFLICT DO UPDATE</code></b></li>
+          <li><b><code>UNIQUE (contagem_id, client_uuid)</code></b> contra reenvio</li>
+          <li><b>Índice parcial</b>: 1 auditoria aberta por loja</li>
+          <li><b>Advisory lock</b> no cálculo de divergências</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="dados">
+    <div class="shead"><span class="snum">03</span><h2>Modelo de dados</h2></div>
+    <p class="lede">57 tabelas, com as de auditoria em três camadas de regras de mutabilidade distintas. O teste de aceitação do modelo: <strong>todo agregado precisa ser 100% reconstruível a partir dos fatos brutos</strong>.</p>
+
+    <div class="tablewrap" style="margin-bottom:1.75rem">
+      <table>
+        <thead><tr><th style="width:9rem">Camada</th><th>Tabelas</th><th style="width:11rem">Mutabilidade</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b>Fatos brutos</b></td>
+            <td><code>auditoria_snapshot_itens</code>, <code>auditoria_scans</code>, <code>auditoria_movimentacoes</code></td>
+            <td><span class="tag t-crit">Imutável</span><br><span style="font-size:.85rem;color:var(--ink-3)">após congelamento; correção = estorno</span></td>
+          </tr>
+          <tr>
+            <td><b>Agregados</b></td>
+            <td><code>auditoria_contagem_itens</code>, <code>auditoria_itens_resultado</code>, <code>auditoria_indicadores</code></td>
+            <td><span class="tag t-baixo">Recalculável</span><br><span style="font-size:.85rem;color:var(--ink-3)">sempre derivável dos fatos</span></td>
+          </tr>
+          <tr>
+            <td><b>Tratativa</b></td>
+            <td><code>auditoria_justificativas</code>, <code>auditoria_evidencias</code>, <code>auditoria_aprovacoes</code></td>
+            <td><span class="tag t-med">Versionada</span><br><span style="font-size:.85rem;color:var(--ink-3)">toda edição em audit_logs</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="font-size:1.15rem;font-family:var(--f-display);color:var(--deep);margin-bottom:.35rem">Melhorias propostas na estrutura original</h3>
+    <p class="lede" style="margin-bottom:1rem">O briefing pediu análise crítica do modelo. Estas são as mudanças e o motivo de cada uma.</p>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th style="width:13rem">Original</th><th style="width:14rem">Proposta</th><th>Motivo</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>auditoria_equipes</code> + <code>auditoria_usuarios</code></td>
+            <td>Uma só: <code>auditoria_participantes</code></td>
+            <td>Duas tabelas para a mesma relação N:N criam ambiguidade sobre a fonte da verdade. O papel é atributo do vínculo.</td>
+          </tr>
+          <tr>
+            <td><code>auditoria_recontagens</code></td>
+            <td><b>Eliminada</b> — absorvida por <code>auditoria_contagens</code></td>
+            <td>Recontagem <i>é</i> uma contagem, com <code>numero = 2</code> e escopo parcial. Tabela separada duplicaria toda a lógica de bipagem e finalização. A 3ª contagem sai de graça.</td>
+          </tr>
+          <tr>
+            <td><code>auditoria_divergencias</code></td>
+            <td><code>auditoria_itens_resultado</code> (todos os itens) + view de divergências</td>
+            <td>Guardar só divergências obriga a recalcular os conformes por JOIN a cada relatório. Uma linha por produto torna todo indicador uma agregação simples — e a view preserva a semântica pedida.</td>
+          </tr>
+          <tr>
+            <td><code>auditoria_snapshot</code></td>
+            <td>Cabeçalho + itens, versionado</td>
+            <td>Permite reimportar o arquivo enquanto a auditoria está em preparação, guardando totais e hash como prova de integridade.</td>
+          </tr>
+          <tr>
+            <td><code>configuracoes</code> chave-valor plana</td>
+            <td>Escopo hierárquico <code>AUDITORIA &gt; LOJA &gt; REGIONAL &gt; GLOBAL</code></td>
+            <td>Sem escopo não há tolerância por loja nem parâmetro congelado por auditoria — exigências das seções 17, 23 e 58 do briefing.</td>
+          </tr>
+          <tr>
+            <td><code>criticidades</code></td>
+            <td><code>criticidade_faixas</code> com constraint <code>EXCLUDE</code></td>
+            <td>O banco garante que as faixas não se sobreponham. Classificação errada distorce todo o relatório executivo e ninguém percebe.</td>
+          </tr>
+          <tr>
+            <td><code>usuarios_perfis</code></td>
+            <td>+ <code>escopo_tipo</code> / <code>escopo_id</code></td>
+            <td>Gestor de Loja precisa ser gestor <i>de uma loja</i>. Sem isso, os perfis do briefing não são implementáveis com segurança.</td>
+          </tr>
+          <tr>
+            <td>—</td>
+            <td>+ <code>regionais</code>, <code>marcas</code></td>
+            <td>Ranking e filtro por regional exigem entidade, não texto livre.</td>
+          </tr>
+          <tr>
+            <td>—</td>
+            <td>+ <code>auditoria_indicadores</code></td>
+            <td>Dashboard executivo não pode agregar milhões de bipagens a cada carregamento. Indicadores materializados no encerramento.</td>
+          </tr>
+          <tr>
+            <td>—</td>
+            <td>+ importações, mapeamentos, erros, reaberturas, refresh tokens</td>
+            <td>Exigidos pelas seções 7, 41 e 58, sem tabela correspondente na lista original.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <p><b>Uma decisão que evita muito retrabalho:</b> toda auditoria recebe automaticamente uma área <code>GERAL</code>. Isso permite <code>area_id NOT NULL</code> em todas as tabelas de contagem, elimina o problema de <code>UNIQUE</code> com <code>NULL</code> no PostgreSQL e faz com que a divisão por área (opcional no briefing) não exija nenhum caminho de código alternativo.</p>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="shead"><span class="snum">04</span><h2>Máquina de estados</h2></div>
+    <p class="lede">Onze status, transições explicitamente enumeradas. Qualquer transição fora da tabela retorna <code>409</code>.</p>
+
+    <div class="card" style="margin-bottom:1.25rem">
+      <div class="flow">
+        <span class="st">RASCUNHO</span><span class="sep">→</span>
+        <span class="st">AGENDADA</span><span class="sep">→</span>
+        <span class="st">PREPARANDO</span><span class="sep">→</span>
+        <span class="st s-live">EM_CONTAGEM</span><span class="sep">→</span>
+        <span class="st">CONTAGEM_FINALIZADA</span><span class="sep">→</span>
+        <span class="st s-live">EM_RECONTAGEM</span><span class="sep">→</span>
+        <span class="st">EM_ANALISE</span><span class="sep">→</span>
+        <span class="st">AGUARDANDO_JUSTIFICATIVA</span><span class="sep">→</span>
+        <span class="st">AGUARDANDO_APROVACAO</span><span class="sep">→</span>
+        <span class="st s-end">FINALIZADA</span>
+      </div>
+      <p style="margin:.9rem 0 0;font-size:.88rem;color:var(--ink-3)">
+        <span class="mono">CANCELADA</span> é acessível de RASCUNHO até AGUARDANDO_APROVACAO, com motivo obrigatório.
+        <span class="mono">FINALIZADA</span> só volta a EM_ANALISE por <b>reabertura</b> autorizada — permissão específica, motivo com no mínimo 20 caracteres e cópia congelada do resultado anterior.
+      </p>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Três regras invioláveis da implementação</h3>
+        <ul class="tick">
+          <li>Ninguém escreve <code>UPDATE auditorias SET status</code> fora do módulo <b><code>statusMachine.js</code></b></li>
+          <li>Status e histórico são gravados <b>na mesma transação</b> — nunca divergem</li>
+          <li>A linha é travada com <b><code>SELECT … FOR UPDATE</code></b> antes de avaliar a guarda, contra corrida entre dois gestores</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Guardas de transição (exemplos)</h3>
+        <ul class="tick">
+          <li><b>Iniciar:</b> snapshot existe, equipe definida — congela snapshot e parâmetros</li>
+          <li><b>Finalizar contagem:</b> fila de sync vazia, nenhum código não reconhecido pendente, áreas concluídas. Com setores livres, código não reconhecido não bloqueia e setor aberto fecha após confirmação</li>
+          <li><b>Finalizar auditoria:</b> seis condições simultâneas; a API devolve a <b>lista completa</b> de pendências, não a primeira</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="regras">
+    <div class="shead"><span class="snum">05</span><h2>Regras críticas</h2></div>
+    <p class="lede">50 regras numeradas de <code>RN-01</code> a <code>RN-50</code> (a <code>RN-39</code> foi revogada), cada uma referenciada no nome do teste automatizado correspondente. As de maior consequência:</p>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>RN-09 · Idempotência da bipagem</h3>
+        <p style="font-size:.93rem;color:var(--ink-2)">Cada leitura recebe um UUID gerado <b>no dispositivo</b>, antes de qualquer rede. Reenviar o mesmo lote dez vezes produz exatamente o mesmo resultado que enviá-lo uma vez.</p>
+        <div class="formula">INSERT … ON CONFLICT
+  (contagem_id, <b>client_uuid</b>)
+  DO NOTHING</div>
+      </div>
+      <div class="card">
+        <h3>RN-10 · Código não reconhecido</h3>
+        <p style="font-size:.93rem;color:var(--ink-2)">Busca em códigos de barras, depois no código do produto. Não encontrado, a bipagem é gravada com <code>produto_id</code> nulo e status próprio. <b>A leitura nunca é perdida</b> — vira pendência que o gestor resolve antes de encerrar a auditoria.</p>
+      </div>
+      <div class="card">
+        <h3>RN-15 · Estoque teórico ajustado</h3>
+        <div class="formula">quantidade_snapshot
+  <b>+</b> entradas durante a auditoria
+  <b>−</b> saídas durante a auditoria
+  <b>=</b> quantidade_teorica_ajustada</div>
+        <p style="font-size:.9rem;color:var(--ink-3);margin:.7rem 0 0">Os três valores são gravados separadamente e o relatório mostra os três — nunca só o resultado.</p>
+      </div>
+      <div class="card">
+        <h3>RN-11 · Produto inesperado</h3>
+        <p style="font-size:.93rem;color:var(--ink-2)">Produto bipado que não está no snapshot é contado normalmente e classificado como <span class="tag t-med">Inesperado</span>. Não é erro de operação: é achado de auditoria, e entra no denominador da acuracidade.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:1.15rem;font-family:var(--f-display);color:var(--deep);margin:2rem 0 .8rem">RN-18 · O que a recontagem decide</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th style="width:16rem">Situação após a 2ª contagem (também cega)</th><th>Resultado</th></tr></thead>
+        <tbody>
+          <tr><td><code>contagem_2 = teórica</code></td><td><b style="color:var(--ok)">Conforme após recontagem</b> — conta como conforme na acuracidade; o erro estava na 1ª contagem</td></tr>
+          <tr><td><code>contagem_2 = contagem_1</code></td><td><b style="color:var(--falta)">Divergência confirmada</b> — duas contagens independentes concordam; vale como final</td></tr>
+          <tr><td><code>contagem_2 ≠ contagem_1</code> e <code>≠ teórica</code></td><td><b style="color:var(--sobra)">Sem consenso</b> — dispara a 3ª contagem obrigatória</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.9rem;color:var(--ink-3);margin-top:.8rem">Com três contagens: duas iguais entre as três prevalecem. Se as três diferirem, vale a 3ª e o item fica marcado para validação manual — o que <b>bloqueia o encerramento</b> até um gestor confirmar. Nas auditorias com setores livres (todas as criadas desde 03/11/2026) não há nova rodada de bipagem: a recontagem é a edição da quantidade na tela de divergências, registrada sem alterar as leituras (<code>RN-49</code>).</p>
+  </section>
+
+  <section id="indicadores">
+    <div class="shead"><span class="snum">06</span><h2>Indicadores</h2></div>
+    <p class="lede">Duas definições merecem atenção porque é onde indicadores de inventário costumam mentir.</p>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Acuracidade de SKU</h3>
+        <div class="formula">     conformes + conformes pós-recontagem
+──────────────────────────────────────  × 100
+        total de SKUs auditados</div>
+        <p style="font-size:.92rem;color:var(--ink-2);margin-top:.85rem">O denominador é a união dos SKUs do snapshot <b>com os produtos inesperados encontrados</b>. Incluir os inesperados é o que impede a métrica de ser inflada artificialmente.</p>
+        <p style="font-size:.9rem;color:var(--ink-3);margin:0"><span class="mono">1076 / 1163 = 92,52%</span></p>
+      </div>
+      <div class="card">
+        <h3>Divergência líquida × absoluta</h3>
+        <div class="formula">Falta  R$ 1.000
+Sobra  R$ 1.000
+
+Líquida   <b>R$ 0</b>      ← engana
+Absoluta  <b>R$ 2.000</b>  ← informa</div>
+        <p style="font-size:.92rem;color:var(--ink-2);margin-top:.85rem">Os dois <b>sempre</b> aparecem juntos, em qualquer tela ou relatório. Nunca exibir a líquida sozinha: mil reais de falta com mil de sobra é uma auditoria ruim, não uma auditoria perfeita.</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <p><b>Acuracidade financeira negativa não é maquiada.</b> Quando a soma das divergências ultrapassa o valor auditado, o indicador é truncado em 0% e <b>sinalizado</b> — é anomalia grave que merece destaque no dashboard, não um número arredondado para parecer aceitável.</p>
+    </div>
+  </section>
+
+  <section id="riscos">
+    <div class="shead"><span class="snum">07</span><h2>Riscos técnicos</h2></div>
+    <p class="lede">22 riscos mapeados com mitigação. A maioria é de <strong>correção</strong>, não de disponibilidade — um sistema de auditoria que produz número errado é pior que nenhum sistema.</p>
+
+    <div class="risklist">
+      <div class="risk">
+        <div class="rid">R-01</div>
+        <div>
+          <h3>Vazamento da contagem cega</h3>
+          <p>O auditor descobre a quantidade esperada e ajusta a contagem para bater. A auditoria inteira vira teatro — e basta um <code>F12</code> se o valor trafegar no JSON.</p>
+          <div class="fix"><b>Mitigação</b>A coluna não é selecionada na query; serializer com whitelist; teste de integração que varre o JSON recursivamente; acesso de auditor a endpoint de resultado durante a contagem é registrado em log.</div>
+        </div>
+        <div><span class="tag t-crit">Crítico</span></div>
+      </div>
+
+      <div class="risk">
+        <div class="rid">R-02</div>
+        <div>
+          <h3>Perda de bipagens por queda de conexão</h3>
+          <p>O auditor bipa 800 itens no depósito sem sinal, a aba fecha, tudo se perde. A equipe recomeça — custo real em horas e em credibilidade.</p>
+          <div class="fix"><b>Mitigação</b>IndexedDB antes de qualquer rede (não localStorage); UI otimista; sincronização em lotes de até 25 leituras, a cada 4 s e após cada bipagem; indicador permanente de pendências; finalização bloqueada com fila não vazia.</div>
+        </div>
+        <div><span class="tag t-crit">Crítico</span></div>
+      </div>
+
+      <div class="risk">
+        <div class="rid">R-06</div>
+        <div>
+          <h3>Snapshot alterado após o início</h3>
+          <p>Alguém reimporta o saldo no meio da auditoria, por engano ou não, e a divergência simplesmente desaparece.</p>
+          <div class="fix"><b>Mitigação</b>Trigger de banco bloqueia alteração em snapshot congelado; hash do conteúdo gravado no congelamento e reconferido no encerramento; arquivo original preservado com SHA-256.</div>
+        </div>
+        <div><span class="tag t-crit">Crítico</span></div>
+      </div>
+
+      <div class="risk">
+        <div class="rid">R-04</div>
+        <div>
+          <h3>Erro de arredondamento financeiro</h3>
+          <p>Centavos de diferença que, somados em 50 mil SKUs, invalidam o relatório. Pior: o número fica <i>quase</i> certo e ninguém percebe.</p>
+          <div class="fix"><b>Mitigação</b><code>NUMERIC</code> em toda coluna financeira e <code>FLOAT</code> proibido por revisão de schema; agregação feita em SQL, não em JavaScript; teste que confere a soma das linhas contra o total materializado.</div>
+        </div>
+        <div><span class="tag t-alto">Alto</span></div>
+      </div>
+
+      <div class="risk">
+        <div class="rid">R-05</div>
+        <div>
+          <h3>Dupla contagem física do mesmo item</h3>
+          <p>Dois auditores contam a mesma prateleira. O sistema soma corretamente e reporta uma sobra que não existe — erro de processo que o software legitima com um número.</p>
+          <div class="fix"><b>Mitigação</b>Divisão da contagem por setores e, onde há nova rodada, a recontagem cega como rede de segurança; nas auditorias com setores livres, a tela de divergências mostra em que setores cada SKU foi bipada. O alerta em tempo real e o relatório de produtos multi-área, previstos no plano, não foram encontrados no código.</div>
+        </div>
+        <div><span class="tag t-alto">Alto</span></div>
+      </div>
+
+      <div class="risk">
+        <div class="rid">R-12</div>
+        <div>
+          <h3>Recontagem tendenciosa</h3>
+          <p>Na segunda contagem o auditor lembra o que contou antes e repete por hábito, anulando o valor da conferência.</p>
+          <div class="fix"><b>Mitigação</b>A 2ª contagem não mostra nem o sistema nem a 1ª contagem; ordem da lista embaralhada; parâmetro opcional exigindo auditor diferente.</div>
+        </div>
+        <div><span class="tag t-med">Médio</span></div>
+      </div>
+
+      <div class="risk">
+        <div class="rid">R-17</div>
+        <div>
+          <h3>Ambiente de desenvolvimento ausente</h3>
+          <p>Situação original, na Fase 0: <b>Git presente; Node.js, Docker e PostgreSQL não instalados.</b> Resolvido: Node.js 22+, PostgreSQL 16 e Docker Desktop instalados.</p>
+          <div class="fix"><b>Mitigação</b>Node e PostgreSQL nativos ficam fora do <code>PATH</code> nesta máquina; o Postgres do container responde em <code>127.0.0.1:5433</code>, porque há um nativo na 5432.</div>
+        </div>
+        <div><span class="tag t-baixo">Resolvido</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="fases">
+    <div class="shead"><span class="snum">08</span><h2>Plano de fases</h2></div>
+    <p class="lede">Cada fase termina em algo demonstrável e testável — nenhuma entrega meio fluxo. A ordem prioriza o caminho crítico da operação: contar e apurar antes de dashboards, porque uma auditoria pode ser feita sem dashboard e nenhum dashboard existe sem auditoria.</p>
+
+    <div class="card" style="padding:.4rem 1.4rem">
+      <div class="phase">
+        <span class="pnum">00</span>
+        <div class="pname">Fundação<small>Docker, migrations, pool, logger, health · ✅ implementada</small></div>
+        <div class="bar"><i style="width:25%"></i></div>
+        <div class="pdur">2 dias</div>
+      </div>
+      <div class="phase">
+        <span class="pnum">01</span>
+        <div class="pname">Identidade e acesso<small>JWT rotativo, perfis, escopos, audit log · ✅ implementada</small></div>
+        <div class="bar"><i style="width:50%"></i></div>
+        <div class="pdur">4 dias</div>
+      </div>
+      <div class="phase">
+        <span class="pnum">02</span>
+        <div class="pname">Cadastros e importação<small>Lojas, produtos, mapeamento de colunas, snapshot · ✅ implementada</small></div>
+        <div class="bar"><i style="width:75%"></i></div>
+        <div class="pdur">6 dias</div>
+      </div>
+      <div class="phase">
+        <span class="pnum">03</span>
+        <div class="pname">Contagem cega e offline<small>A fase mais crítica do projeto · ✅ implementada</small></div>
+        <div class="bar"><i class="hl" style="width:100%"></i></div>
+        <div class="pdur">8 dias</div>
+      </div>
+      <div class="phase">
+        <span class="pnum">04</span>
+        <div class="pname">Cálculo e recontagem<small>Divergências, classificação, acuracidade · ✅ implementada</small></div>
+        <div class="bar"><i style="width:75%"></i></div>
+        <div class="pdur">6 dias</div>
+      </div>
+      <div class="phase">
+        <span class="pnum">05</span>
+        <div class="pname">Tratativa e encerramento<small>Justificativas, evidências, aprovação, imutabilidade · ✅ implementada</small></div>
+        <div class="bar"><i style="width:62%"></i></div>
+        <div class="pdur">5 dias</div>
+      </div>
+      <div class="phase">
+        <span class="pnum">06</span>
+        <div class="pname">Indicadores e relatórios<small>Dashboards, rankings, reincidência, export · ✅ implementada</small></div>
+        <div class="bar"><i style="width:75%"></i></div>
+        <div class="pdur">6 dias</div>
+      </div>
+      <div class="phase">
+        <span class="pnum">07</span>
+        <div class="pname">Endurecimento e piloto<small>Testes, índices, backup testado, TLS, loja piloto · 🔶 falta restore ponta a ponta e piloto</small></div>
+        <div class="bar"><i style="width:62%"></i></div>
+        <div class="pdur">5 dias</div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:1.25rem">
+      <div class="card">
+        <h3>Primeiro marco utilizável</h3>
+        <p style="font-size:.94rem;color:var(--ink-2);margin:0">Fim da <b>Fase 5</b>, cerca de <b>31 dias úteis</b>. Já permite executar uma auditoria real de ponta a ponta — do rascunho ao encerramento aprovado — sem os dashboards executivos.</p>
+      </div>
+      <div class="card">
+        <h3>Produção com loja piloto</h3>
+        <p style="font-size:.94rem;color:var(--ink-2);margin:0">Fim da <b>Fase 7</b>, cerca de <b>42 dias úteis</b> (8 a 9 semanas). PDF, câmera do celular, integração com ERP e score de risco operacional ficaram para a Fase 8 em diante — e já foram entregues.</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <p><b>Situação em 04/11/2026.</b> Fases 0 a 6 implementadas. Na Fase 7, todo o código está entregue — inclusive a revisão de segurança de outubro e a produção atrás do proxy de borda <code>stocklens_proxy</code>, que termina o TLS; faltam o restore testado de ponta a ponta (R-18) e o piloto numa loja real, que é atividade operacional da empresa. São 47 migrations.</p>
+    </div>
+
+    <div class="card" style="margin-top:1.25rem">
+      <h3>Fase 8+ — entregue até aqui</h3>
+      <ul class="tick">
+        <li><b>Análise e risco:</b> score de risco do produto, relatório em PDF, Histórico de Conformidade da loja por ano, Auditoria do Sistema (trilha consultável, só ADMIN)</li>
+        <li><b>Gestão:</b> Central de Auditoria executiva (<code>/central</code>), fila <b>Alertas</b> (antiga "Prioridades de hoje"), tela <b>Conformidade</b> (antiga "Não Conformidades"), tela <b>Indicadores</b> com KPIs fixos e abas, Agenda de Auditorias, desempenho do auditor (Meu Desempenho, Equipes, metas e feedback)</li>
+        <li><b>Operação:</b> contagem por setores, setores atribuídos e setores livres, recontagem por edição e mapeamento, <b>Minhas auditorias</b>, pausa pessoal do auditor, leitura por câmera (também no iPhone), contagem visual por IA (desligada por padrão, com limite de itens por foto configurável), foto, observação ou sugestão para produto sem SKU, tratativa e encerramento completos, avaliação de justificativas em lote, cancelamento até a aprovação, guia "Próximos passos" no detalhe da auditoria, auditoria que já nasce agendada com a equipe</li>
+        <li><b>Cadastros e integrações:</b> importação em massa de usuários e de lojas (criação e atualização), telas de Regionais e Marcas, perfil Gestor Regional, catálogo de produtos por loja, prefixo de código de barras por loja, EAN de 14 dígitos na coluna do código, camada de integração ERP, auditoria cíclica por categoria</li>
+        <li><b>Plataforma:</b> PWA instalável, notificações por e-mail, push e WhatsApp, cache de dashboards plugável, identidade visual oficial e o nome <b>StockLens</b></li>
+        <li><b>Removido:</b> Planos de Ação (15/10/2026)</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="decisoes">
+    <div class="shead"><span class="snum">09</span><h2>Decisões pendentes</h2></div>
+    <p class="lede">Quinze questões não têm resposta técnica correta — dependem da política de auditoria da empresa. Cada uma já tem um padrão assumido para não travar o desenvolvimento. As de maior impacto:</p>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th style="width:20rem">Questão</th><th style="width:15rem">Padrão assumido</th><th style="width:6rem">Confirmar até</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Item que bate na recontagem conta como <b>conforme</b>, ou o erro da 1ª contagem já o marca?</td>
+            <td>Conta como conforme — a acuracidade mede o estoque, não o auditor</td>
+            <td class="num">Fase 4</td>
+          </tr>
+          <tr>
+            <td>Existe <b>tolerância</b> aceitável, ou toda divergência é registrada?</td>
+            <td>Tolerância zero; tudo registrado e classificado</td>
+            <td class="num">Fase 4</td>
+          </tr>
+          <tr>
+            <td>A loja <b>fecha</b> durante a auditoria ou continua vendendo?</td>
+            <td>Estrutura de movimentações pronta; lançamento manual na Fase 5</td>
+            <td class="num">Fase 5</td>
+          </tr>
+          <tr>
+            <td>A aprovação é só do Gestor de Auditoria, ou há etapa de <b>Diretoria</b> acima de certo valor?</td>
+            <td>Só Gestor — as etapas já são parametrizáveis</td>
+            <td class="num">Fase 5</td>
+          </tr>
+          <tr>
+            <td>O Gestor da Loja vê as divergências <b>antes</b> da aprovação?</td>
+            <td>Vê após a contagem finalizada, para poder justificar</td>
+            <td class="num">Fase 5</td>
+          </tr>
+          <tr>
+            <td>Quem pode <b>reabrir</b> uma auditoria finalizada?</td>
+            <td>Somente administrador — permissão fora do perfil de Gestor</td>
+            <td class="num">Fase 5</td>
+          </tr>
+          <tr>
+            <td>Qual ERP fornece o saldo, e ele expõe <b>API</b>?</td>
+            <td>Arquivo CSV/XLSX na v1, com camada de integração isolada</td>
+            <td class="num">Fase 9</td>
+          </tr>
+          <tr>
+            <td>Quantas lojas, quantos SKUs por loja, quantas auditorias por ano?</td>
+            <td>~1.200 SKUs por loja, conforme o exemplo do briefing</td>
+            <td class="num">Fase 6</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>StockLens · planejamento técnico · documentos completos em <span class="mono">docs/01</span> a <span class="mono">docs/09</span>. Documento escrito antes da implementação; o status das fases acima foi atualizado em 04/11/2026 (detalhes em <span class="mono">docs/09-plano-de-fases.md</span>).</p>
+  </div>
+</footer>

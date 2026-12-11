@@ -1,0 +1,916 @@
+/* ==========================================================================
+   Indicadores, dashboards e relatórios — StockLens (Fase 6)
+
+   Os gráficos são SVG puro (ver components/charts): esta folha só cuida do
+   que o SVG não resolve sozinho — tipografia dos rótulos, legenda e o
+   layout ao redor. Nenhuma cor aqui é literal fora dos tokens; onde a cor
+   vem de dado (criticidade, classificação), ela chega pronta via prop.
+   ========================================================================== */
+
+/* --- gráficos genéricos ------------------------------------------------------ */
+.sparkline { width: 100%; height: 2rem; display: block; }
+
+.grafico-linha { display: flex; flex-direction: column; gap: var(--e-3); }
+.grafico-linha__svg { width: 100%; height: auto; display: block; }
+
+.grafico-barras__svg { width: 100%; height: auto; display: block; }
+
+/* Gráficos desenhados 1:1 em pixels (LineChart `esticar` e BarChart
+   horizontal se redesenham na caixa real), então estes tamanhos são os que
+   aparecem na tela. Valores em Inter tabular — monospace fica só para
+   IDs/códigos técnicos. */
+.grafico__rotulo-eixo { font-size: var(--txt-xs); fill: var(--texto-3); font-family: var(--fonte); font-variant-numeric: tabular-nums; }
+.grafico__rotulo { font-size: 12px; fill: var(--texto-2); font-family: var(--fonte); }
+.grafico__valor { font-size: 12px; font-weight: 600; fill: var(--texto); font-family: var(--fonte); font-variant-numeric: tabular-nums; }
+
+.grafico__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-3) var(--e-4);
+}
+.grafico__legenda--lista {
+  flex-direction: column;
+  gap: var(--e-2);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.grafico__legenda-item {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  padding: 3px 0;
+  font-size: var(--txt-sm);
+  font-weight: 600;
+}
+.grafico__legenda-item .sub { font-weight: 400; }
+.grafico__legenda-cor {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.grafico-rosca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-5);
+}
+/* Fluido em vez de tamanho fixo — não estoura a largura do cartão em telas
+   pequenas (o cartão tem padding var(--e-5) de sobra, então 40vw já
+   considera essa margem). */
+.grafico-rosca__svg { width: min(12rem, 40vw); height: auto; aspect-ratio: 1; flex: 0 0 auto; }
+.grafico-rosca__total {
+  font-size: 22px;
+  font-weight: 700;
+  fill: var(--primaria-900);
+  font-family: var(--fonte);
+}
+.grafico-rosca__subtitulo {
+  font-size: var(--txt-xs);
+  font-weight: 400;
+  fill: var(--texto-2);
+  font-family: var(--fonte);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+@media (max-width: 420px) {
+  .grafico-rosca { flex-direction: column; }
+}
+
+/* --- estatística única (pages/dashboard/visualizacaoAdaptativa.js) -------------
+   Quando um cartão de ranking/distribuição tem só 1 categoria real, vira uma
+   linha de leitura direta em vez de um gráfico com uma barra sozinha ou um
+   donut de 100% monocromático — mesmo peso tipográfico dos KPIs do topo
+   (`.metrica`), porque um valor único É um KPI, só que dentro de um cartão
+   de análise. */
+.metrica-unica {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+  /* `flex-start`, não `center`: um cartão baixo demais para o conteúdo
+     inteiro (ícone+rótulo, valor, detalhe, barra) com `center` distribui o
+     overflow pros dois lados — o topo do bloco vaza pra CIMA do próprio
+     container e fica cortado pelo `overflow: hidden` do avô (achado real:
+     "Ranking de lojas" com 1 loja só tinha o rótulo cortado ao meio, porque
+     o `.metrica-unica__cabecalho` renderizava 15px ACIMA do topo medido de
+     `.metrica-unica`). Mesma lição já aplicada ao donut denso mais acima
+     neste arquivo — `flex-start` garante que, se ainda faltar espaço, o
+     corte aconteça só embaixo. */
+  justify-content: flex-start;
+  height: 100%;
+  min-height: 0;
+}
+.metrica-unica__cabecalho {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  color: var(--texto-2);
+  min-width: 0;
+}
+.metrica-unica__icone { flex: 0 0 auto; color: var(--primaria-500); }
+/* Nome de loja longo ("código — nome completo") trunca em UMA linha com
+   reticências, em vez de quebrar em 2+ linhas dentro de uma caixa curta
+   demais para as duas — isso cortava a segunda linha na metade da altura
+   (achado real: rótulo aparecia "cortado ao meio" no cartão de Ranking de
+   lojas com só 1 loja no recorte). O nome completo continua acessível: o
+   `title` no próprio elemento (ver `Metricas.js`/`visualizacaoAdaptativa.js`)
+   cobre esse caso, mesmo padrão já usado nos KPIs. */
+.metrica-unica__rotulo {
+  font-size: var(--txt-sm);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+/* Valor + detalhe sempre na MESMA linha (ver `visualizacaoAdaptativa.js`):
+   "81,3% · 2 auditoria(s) finalizada(s)" em vez de duas linhas empilhadas —
+   a altura real disponível por cartão na grade sem scroll (medida de
+   verdade em 1366/1440px) não sobra para 3-4 linhas de conteúdo, e o
+   cartão sempre tem largura de sobra pra receber o detalhe ao lado (achado
+   real: valor E detalhe inteiros cortados por `overflow: hidden` quando
+   empilhados — "Evolução da conformidade"/"Conformidade por regional"
+   perdiam o próprio dado principal). */
+.metrica-unica__linha-valor {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+  min-width: 0;
+}
+.metrica-unica__valor {
+  font-size: var(--txt-2xl);
+  font-weight: 700;
+  color: var(--primaria-900);
+  letter-spacing: -0.01em;
+}
+.metrica-unica__linha-valor .sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.metrica-unica__trilho {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.metrica-unica__barra { height: 100%; border-radius: 999px; }
+
+/* Variante compacta (cartões de peso leve — ver `visualizacaoAdaptativa.js`):
+   gap mínimo, valor um degrau menor (ainda bem maior que o rótulo/detalhe —
+   continua sendo o elemento dominante do cartão) e sem a barra de
+   progresso: ela é reforço visual do percentual que o `detalhe` já escreve
+   por extenso, dispensável quando o espaço vertical é o recurso mais
+   escasso do cartão (linha 4, 1366px). */
+.metrica-unica--compacta { gap: 1px; }
+.metrica-unica--compacta .metrica-unica__cabecalho { gap: 6px; }
+.metrica-unica--compacta .metrica-unica__valor { font-size: var(--txt-lg); line-height: 1.1; }
+
+/* --- pódio (ranking de lojas, top 3 — pages/dashboard/renderRegionalERanking.js) ---
+   Três blocos, não três barras quase do mesmo tamanho: a pergunta que este
+   cartão responde é "quem são as 3 lojas na frente", e a ordem 2º/1º/3º com
+   o 1º mais alto e mais largo é a mesma leitura instantânea de um pódio
+   físico — sem precisar de eixo, sem precisar comparar comprimento de barra. */
+.podio {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--e-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+.podio__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e-1);
+  flex: 1 1 0;
+  min-width: 0;
+  padding: var(--e-4) var(--e-2) var(--e-3);
+  border-radius: var(--raio-lg);
+  background: var(--surface-2);
+  text-align: center;
+}
+/* O 1º lugar é o único com destaque de cor — reserva o token de ação
+   primária para quem de fato lidera, os outros dois ficam no neutro. Mais
+   alto (`margin-top` negativo) e mais largo (`flex: 1.15`) fazem o mesmo
+   trabalho que a base física de um pódio faria. */
+.podio__item--1 {
+  flex: 1.15 1 0;
+  margin-top: calc(-1 * var(--e-4));
+  background: var(--primaria-100);
+  border: 1px solid var(--primaria-300);
+}
+.podio__item--2, .podio__item--3 { padding-top: var(--e-3); }
+.podio__item[role='button'] { cursor: pointer; }
+.podio__item[role='button']:hover { background: var(--surface); border-color: var(--linha-2); }
+.podio__item--1[role='button']:hover { background: var(--primaria-100); border-color: var(--primaria-500); }
+.podio__item[role='button']:focus-visible { outline: 2px solid var(--primaria-500); outline-offset: 2px; }
+
+.podio__posicao {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  font-size: var(--txt-sm);
+  font-weight: 700;
+  color: var(--neutro-0);
+  background: var(--texto-3);
+}
+.podio__posicao--1 {
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: var(--txt-md);
+  background: var(--primaria-900);
+}
+.podio__posicao--2 { background: var(--podio-prata); }
+.podio__posicao--3 { background: var(--podio-bronze); }
+
+.podio__valor {
+  font-size: var(--txt-xl);
+  font-weight: 700;
+  color: var(--primaria-900);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.podio__item--1 .podio__valor { font-size: var(--txt-2xl); }
+.podio__nome {
+  font-size: var(--txt-sm);
+  font-weight: 600;
+  color: var(--texto);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.podio__codigo { font-size: var(--txt-xs); color: var(--texto-3); }
+
+@media (max-width: 480px) {
+  .podio { align-items: stretch; }
+  .podio__item--1 { margin-top: 0; }
+}
+
+/* --- layout do painel executivo ------------------------------------------------ */
+.filtros--largo {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 768px) {
+  /* 11rem, não os 9rem de antes: "Todas as regionais"/"Todas as marcas"
+     ficavam cortados dentro da própria caixa do select (achado real via
+     captura de tela nos rankings, que usam esta variante mais densa). */
+  .filtros--largo { grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); }
+}
+
+/* --- campo de intervalo de datas (components/ui/campoIntervaloData.js) --------- */
+.campo-intervalo {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  border: 1px solid var(--linha-2);
+  border-radius: var(--raio);
+  background: var(--surface);
+  padding: 0 var(--e-2);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.campo-intervalo:focus-within {
+  border-color: var(--foco);
+  box-shadow: var(--foco-anel);
+}
+.campo-intervalo__input {
+  border: none;
+  background: transparent;
+  padding: 0;
+  /* `min-width` real, não 0: um `<input type="date">` nativo tem largura de
+     conteúdo própria (dd/mm/aaaa + o ícone do seletor) que o navegador não
+     encolhe de verdade — só CORTA visualmente quando o CSS aperta mais que
+     isso, virando "dd/mm" sem o ano (achado real via screenshot em
+     1366px). 118px é o piso onde "dd/mm/aaaa" completo continua visível
+     com o ícone do calendário, medido de verdade no Chromium. */
+  min-width: 118px;
+  flex: 1 1 0;
+}
+.campo-intervalo__input:focus { outline: none; box-shadow: none; }
+.campo-intervalo__separador { color: var(--texto-3); flex: 0 0 auto; }
+
+/* --- sinal de tendência (evolução de loja) ------------------------------------- */
+.tendencia-selo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  padding: var(--e-3);
+  border-radius: var(--raio);
+  font-weight: 600;
+  font-size: var(--txt-sm);
+  border: 1px solid currentColor;
+}
+.tendencia-selo--melhorando { color: var(--conforme); }
+.tendencia-selo--piorando   { color: var(--falta); }
+.tendencia-selo--estavel    { color: var(--texto-3); }
+
+/* --- evolução da conformidade (veio da Central) --------------------------------
+   O seletor de janela (7 dias … 12 meses) mudou de tela junto com o gráfico:
+   a Central mostra o número, a análise da série é daqui. */
+.evolucao-conformidade { min-height: 12rem; }
+
+.segmentado {
+  display: inline-flex;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-sm);
+  overflow: hidden;
+  background: var(--surface-2);
+  flex-wrap: wrap;
+}
+.segmentado__opcao {
+  border: none;
+  background: transparent;
+  padding: 6px var(--e-3);
+  min-height: 34px;
+  font: inherit;
+  font-size: var(--txt-sm);
+  color: var(--texto-2);
+  cursor: pointer;
+}
+.segmentado__opcao + .segmentado__opcao { border-left: 1px solid var(--linha); }
+.segmentado__opcao:hover { background: var(--primaria-100); color: var(--texto); }
+.segmentado__opcao[aria-pressed='true'] {
+  background: var(--primaria-900);
+  color: var(--neutro-0);
+  font-weight: 600;
+}
+.segmentado__opcao:focus-visible { outline: 2px solid var(--primaria-500); outline-offset: -2px; }
+
+@media (max-width: 640px) {
+  .segmentado { width: 100%; }
+  .segmentado__opcao { flex: 1 1 auto; }
+}
+
+/* --- interação dos gráficos --------------------------------------------------
+   As classes abaixo pertencem aos COMPONENTES de gráfico, não a esta página —
+   moram aqui porque é onde toda a folha de estilo de gráfico do projeto já
+   estava quando a interação foi adicionada (Central de Auditoria). Manter as
+   duas metades juntas vale mais que a pureza do nome do arquivo: separá-las
+   criaria dois lugares para ajustar o mesmo desenho.
+   -------------------------------------------------------------------------- */
+
+/* Balão de leitura do gráfico de linha. Ancorado por porcentagem sobre a
+   área do SVG e transladado conforme o lado, para não sair pela borda no
+   primeiro e no último ponto. */
+.grafico-linha__area { position: relative; }
+.grafico-linha__svg:focus-visible { outline: 2px solid var(--primaria-500); outline-offset: 2px; }
+
+.grafico-tooltip {
+  position: absolute;
+  top: var(--e-2);
+  z-index: 1;
+  min-width: 9rem;
+  max-width: min(16rem, 70vw);
+  padding: var(--e-2) var(--e-3);
+  background: var(--surface);
+  border: 1px solid var(--linha-2);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-lg);
+  font-size: var(--txt-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  /* O balão segue o cursor: se ele próprio capturasse o ponteiro, entraria
+     em laço de "entra no balão → sai do gráfico → some o balão". */
+  pointer-events: none;
+}
+.grafico-tooltip[data-lado='direita']  { transform: translateX(var(--e-3)); }
+.grafico-tooltip[data-lado='esquerda'] { transform: translateX(calc(-100% - var(--e-3))); }
+
+.grafico-tooltip__titulo {
+  font-size: var(--txt-xs);
+  font-weight: 700;
+  color: var(--texto);
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--linha);
+  margin-bottom: 2px;
+}
+.grafico-tooltip__linha { display: flex; align-items: center; gap: var(--e-2); }
+.grafico-tooltip__nome  { color: var(--texto-2); flex: 1 1 auto; min-width: 0; }
+.grafico-tooltip__valor {
+  font-family: var(--fonte);
+  font-weight: 600;
+  color: var(--texto);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Barra e fatia que levam a algum lugar. O realce é sutil de propósito: a
+   informação continua sendo o tamanho da barra, não o efeito de hover. */
+.grafico-barra--link { cursor: pointer; }
+.grafico-barra--link:hover .grafico-barra__valor,
+.grafico-barra--link:focus-visible .grafico-barra__valor { opacity: .82; }
+.grafico-barra--link:hover .grafico-barra__trilho { fill: var(--primaria-100); }
+.grafico-barra--link:focus-visible {
+  outline: 2px solid var(--primaria-500);
+  outline-offset: 1px;
+  border-radius: var(--raio-sm);
+}
+
+.grafico-rosca__fatia--link { cursor: pointer; }
+.grafico-rosca__fatia--link:hover { opacity: .85; }
+
+.grafico__legenda-item--link {
+  width: 100%;
+  /* NÃO `font: inherit` — herdaria do <li> pai (peso normal), apagando o
+     `font-weight: 600` que `.grafico__legenda-item` já define no próprio
+     elemento. Família/tamanho/peso continuam vindo dessa classe; só
+     neutraliza o que o <button> nativo do navegador força por conta
+     própria. */
+  font-family: inherit;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--raio-sm);
+  padding: 2px var(--e-2);
+  cursor: pointer;
+  min-height: 1.75rem;
+}
+.grafico__legenda-item--link:hover { background: var(--surface-2); border-color: var(--linha); }
+.grafico__legenda-item--link:focus-visible { outline: 2px solid var(--primaria-500); outline-offset: 1px; }
+
+/* Ponteiro grosso demais para mirar uma faixa de 6px: no toque, o gráfico de
+   linha ganha respiro vertical para o balão não cobrir o próprio dado. */
+@media (max-width: 640px) {
+  .grafico-tooltip { max-width: 60vw; }
+}
+
+/* ==========================================================================
+   Painel de Indicadores — KPIs + abas por tema (pages/dashboard/*.js)
+   Escopo `ind-*`. A grade única "sem rolagem" saiu: a página tem altura
+   natural e cada aba responde uma pergunta só.
+   ========================================================================== */
+
+.ind-pagina { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-4); min-width: 0; }
+.ind-pilha { display: grid; gap: var(--e-4); }
+
+/* --- cabeçalho: período, filtros, exportar ----------------------------------- */
+
+.ind-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--e-2);
+}
+
+.ind-periodos,
+.ind-seg {
+  display: inline-flex;
+  max-width: 100%;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--linha-2);
+  border-radius: var(--raio);
+}
+
+.ind-periodos__item,
+.ind-seg__item {
+  padding: 5px 11px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--texto-2);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color .15s ease, color .15s ease;
+}
+
+.ind-periodos__item + .ind-periodos__item,
+.ind-seg__item + .ind-seg__item { border-left: 1px solid var(--linha); }
+
+.ind-periodos__item:hover,
+.ind-seg__item:hover { background: var(--primaria-50); color: var(--primaria-900); }
+
+.ind-periodos__item[aria-pressed='true'],
+.ind-seg__item[aria-pressed='true'] { background: var(--primaria-900); color: var(--neutro-0); }
+
+.ind-periodos__item:focus-visible,
+.ind-seg__item:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--foco); }
+
+/* Contador de filtros ativos no botão "Filtros". Texto + cor: o número é o
+   significado, o teal só reforça. */
+.ind-contador {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  margin-left: var(--e-2);
+  padding: 0 5px;
+  font-size: var(--txt-xs);
+  font-weight: 700;
+  color: var(--neutro-0);
+  background: var(--destaque-700);
+  border-radius: 999px;
+}
+
+/* --- filtros ativos -------------------------------------------------------------- */
+
+.ind-filtros-ativos { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); }
+.ind-filtros-ativos__rotulo { font-size: 12px; color: var(--texto-3); }
+
+.ind-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-1);
+  padding: 3px 4px 3px 10px;
+  font-size: 12px;
+  color: var(--primaria-900);
+  background: var(--primaria-50);
+  border: 1px solid var(--primaria-100);
+  border-radius: 999px;
+}
+
+.ind-chip__chave { color: var(--texto-2); }
+
+.ind-chip__remover {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  color: var(--primaria-700);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.ind-chip__remover:hover { background: var(--primaria-100); }
+.ind-chip__remover:focus-visible { outline: none; box-shadow: var(--foco-anel); }
+
+.ind-filtros-ativos__limpar {
+  padding: 3px var(--e-2);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--destaque-700);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* --- KPIs em dois grupos ----------------------------------------------------------- */
+
+.ind-kpis {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--e-5);
+}
+
+.ind-kpis__grupo { min-width: 0; }
+
+.ind-kpis__titulo {
+  margin: 0 0 var(--e-2);
+  font-size: var(--txt-xs);
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--texto-3);
+}
+
+.ind-pagina .ind-kpis__cartoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e-3);
+}
+
+.ind-pagina .ind-kpis__cartoes--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* --- abas e painel ----------------------------------------------------------------- */
+
+.ind-abas { margin-top: var(--e-1); }
+.ind-painel { min-width: 0; }
+.ind-painel:focus-visible { outline: 2px solid var(--foco); outline-offset: 4px; border-radius: var(--raio); }
+
+.ind-grade { display: grid; gap: var(--e-4); align-items: stretch; }
+.ind-grade > * { min-width: 0; }
+.ind-grade--2-1 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.ind-grade--1-1 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* A frase que resume o que concluir olhando a aba. */
+.ind-leitura {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-2);
+  margin: 0;
+  padding: var(--e-3) var(--e-4);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--primaria-50);
+  border-left: 3px solid var(--primaria-500);
+  border-radius: var(--raio);
+}
+
+.ind-leitura__icone { flex: none; margin-top: 2px; color: var(--primaria-700); }
+
+/* --- cartões ------------------------------------------------------------------------ */
+
+.ind-cartao__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--e-2) var(--e-3);
+  margin-bottom: var(--e-3);
+}
+
+.ind-cartao__topo .cartao__titulo { margin: 0; }
+.ind-cartao__descricao { margin: 2px 0 0; font-size: 12px; color: var(--texto-3); }
+
+.ind-grafico { width: 100%; min-width: 0; }
+.ind-grafico svg { display: block; max-width: 100%; height: auto; }
+.ind-evolucao { min-height: 12rem; }
+
+/* --- composição do impacto financeiro --------------------------------------------- */
+
+.ind-composicao { display: grid; gap: var(--e-4); }
+
+.ind-composicao__barra {
+  display: flex;
+  height: 14px;
+  overflow: hidden;
+  background: var(--surface-2);
+  border-radius: 999px;
+}
+
+.ind-composicao__fatia { display: block; height: 100%; }
+.ind-composicao__fatia--falta { background: var(--falta); }
+.ind-composicao__fatia--sobra { background: var(--sobra); }
+
+.ind-composicao__lista { display: grid; gap: var(--e-3); margin: 0; font-size: 13px; }
+
+.ind-composicao__linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-4);
+}
+
+.ind-composicao__linha dt { display: flex; align-items: center; color: var(--texto-2); }
+.ind-composicao__linha dd { margin: 0; text-align: right; }
+.ind-composicao__linha strong { font-size: 15px; color: var(--texto); }
+.ind-composicao__parte { margin-left: var(--e-2); font-size: 12px; color: var(--texto-3); }
+
+.ind-composicao__linha--total {
+  padding-top: var(--e-3);
+  border-top: 1px solid var(--linha);
+  font-weight: 700;
+}
+
+.ind-composicao__linha--total dt { color: var(--texto); }
+
+.ind-ponto { display: inline-block; width: 10px; height: 10px; margin-right: var(--e-2); border-radius: 50%; }
+.ind-ponto--falta { background: var(--falta); }
+.ind-ponto--sobra { background: var(--sobra); }
+
+/* --- ranking de lojas ---------------------------------------------------------------- */
+
+.ind-ranking { margin: 0; padding: 0; list-style: none; }
+
+.ind-ranking__item {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 120px;
+  align-items: center;
+  gap: var(--e-3);
+  padding: var(--e-2) 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.ind-ranking__item:last-child { border-bottom: 0; }
+
+.ind-ranking__pos {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--texto-2);
+  background: var(--surface-2);
+  border-radius: 50%;
+}
+
+.ind-ranking__texto { display: grid; min-width: 0; color: inherit; text-decoration: none; }
+.ind-ranking__texto:hover strong { color: var(--primaria-700); text-decoration: underline; }
+.ind-ranking__texto:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; border-radius: var(--raio-sm); }
+
+.ind-ranking__texto strong {
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--texto);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ind-ranking__texto span { font-size: 12px; color: var(--texto-3); }
+
+.ind-ranking__valor { display: grid; gap: 4px; text-align: right; }
+.ind-ranking__valor strong { font-size: 14px; color: var(--texto); }
+.ind-ranking__valor .ind-ranking__valor--alerta { color: var(--falta-texto); }
+
+.ind-ranking__trilho { display: block; height: 4px; overflow: hidden; background: var(--surface-2); border-radius: 999px; }
+.ind-ranking__barra { display: block; height: 100%; background: var(--conforme); border-radius: 999px; }
+.ind-ranking__barra--alerta { background: var(--falta); }
+
+.ind-ranking__ver-todas {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-1);
+  margin-top: var(--e-3);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primaria-700);
+}
+
+/* --- responsivo ------------------------------------------------------------------------ */
+
+@media (max-width: 1100px) {
+  .ind-kpis { grid-template-columns: minmax(0, 1fr); gap: var(--e-4); }
+  .ind-grade--2-1,
+  .ind-grade--1-1 { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 700px) {
+  /* `.pagina-acoes` (AppShell) se dimensiona pelo conteúdo: sem teto em
+     unidade de viewport, uma fileira larga alarga o contêiner e a página
+     ganha rolagem horizontal. 2rem = os dois gutters da página. */
+  .ind-acoes { justify-content: flex-start; max-width: calc(100vw - 2rem); }
+  .ind-acoes > * { max-width: 100%; }
+  .ind-periodos { overflow-x: auto; }
+  .ind-periodos__item,
+  .ind-seg__item { padding: 9px 12px; }
+
+  .ind-pagina .ind-kpis__cartoes--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ind-pagina .ind-kpis__cartoes--3 > :last-child { grid-column: 1 / -1; }
+
+  .ind-ranking__item { grid-template-columns: 24px minmax(0, 1fr) 84px; gap: var(--e-2); }
+  .ind-leitura { padding: var(--e-3); }
+}
+/* Uma coluna abaixo de 400px: valor + tendência não cabem em meia largura de 320-375px. */
+@media (max-width: 399px) {
+  .ind-pagina .ind-kpis__cartoes,
+  .ind-pagina .ind-kpis__cartoes--3 { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ==========================================================================
+   Painel de Indicadores no padrão visual da nova lista de Auditorias (`.al-*`, 03–11/12/2026):
+   sem bordas, raio grande, sombra suave, ícone em círculo, controles em pílula. Só aparência:
+   nenhuma marcação mudou. Tudo escopado em `.ind-pagina` para não afetar a Central e os demais
+   usos de `.cartao`, `.metrica` e `.abas`.
+   ========================================================================== */
+
+.ind-pagina {
+  --ind-raio: 20px;
+  --ind-raio-sm: 14px;
+  --ind-sombra: 0 1px 2px rgba(27, 43, 75, .04), 0 8px 24px -12px rgba(27, 43, 75, .16);
+  --ind-sombra-hover: 0 2px 4px rgba(27, 43, 75, .06), 0 16px 32px -14px rgba(27, 43, 75, .28);
+  gap: var(--e-5);
+}
+
+/* --- período e filtros: pílulas (ficam no cabeçalho da página, fora de `.ind-pagina`) ---- */
+.ind-periodos,
+.ind-seg {
+  padding: 4px;
+  gap: 2px;
+  overflow: visible;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--ind-sombra);
+}
+.ind-periodos__item,
+.ind-seg__item {
+  min-height: 36px;
+  padding: 0 var(--e-4);
+  border-radius: 999px;
+  font-size: var(--txt-sm);
+}
+.ind-periodos__item + .ind-periodos__item,
+.ind-seg__item + .ind-seg__item { border-left: 0; }
+.ind-periodos__item:focus-visible,
+.ind-seg__item:focus-visible { box-shadow: 0 0 0 3px var(--primaria-300); }
+
+.ind-acoes .btn {
+  min-height: 44px;
+  padding: 0 var(--e-5);
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--primaria-900);
+  font-weight: 600;
+  box-shadow: var(--ind-sombra);
+}
+.ind-acoes .btn:hover { background: var(--primaria-100); }
+.ind-acoes .btn:focus-visible { outline: 3px solid var(--primaria-300); outline-offset: 2px; }
+
+/* --- KPIs: cartão sem borda, ícone em círculo --------------------------------- */
+.ind-pagina .ind-kpis__titulo { margin-bottom: var(--e-3); padding-left: var(--e-2); }
+
+.ind-pagina .metrica {
+  position: relative;
+  padding: var(--e-5);
+  gap: var(--e-1);
+  border: 0;
+  border-radius: var(--ind-raio);
+  box-shadow: var(--ind-sombra);
+  transition: box-shadow .15s ease, transform .15s ease;
+}
+.ind-pagina .metrica:hover { box-shadow: var(--ind-sombra-hover); }
+.ind-pagina .metrica__cabecalho { align-items: center; gap: var(--e-3); }
+.ind-pagina .metrica__cabecalho .metrica__icone {
+  box-sizing: content-box;
+  width: 20px;
+  height: 20px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--primaria-100);
+  color: var(--primaria-700);
+}
+.ind-pagina .metrica__rotulo {
+  font-size: var(--txt-xs);
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--texto-2);
+}
+.ind-pagina .metrica__valor { margin-top: var(--e-3); font-size: var(--txt-2xl); }
+
+/* A cor do estado vai para o círculo do ícone (antes era a faixa lateral). */
+.ind-pagina .metrica--ok .metrica__icone { background: var(--conforme-100); color: var(--conforme-texto); }
+.ind-pagina .metrica--atencao .metrica__icone { background: var(--atencao-100); color: var(--atencao-texto); }
+.ind-pagina .metrica--erro .metrica__icone { background: var(--falta-100); color: var(--falta-texto); }
+
+/* --- abas: segmento em pílula ---------------------------------------------------- */
+.ind-pagina .abas {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 4px;
+  gap: 2px;
+  border-bottom: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--ind-sombra);
+}
+.ind-pagina .abas__item {
+  min-height: 40px;
+  margin-bottom: 0;
+  padding: 0 var(--e-5);
+  border-bottom: 0;
+  border-radius: 999px;
+  font-weight: 600;
+  transition: background .15s ease, color .15s ease;
+}
+.ind-pagina .abas__item:hover { background: var(--primaria-50); }
+.ind-pagina .abas__item[aria-selected="true"] { background: var(--primaria-900); color: var(--neutro-0); }
+.ind-pagina .abas__item:focus-visible { box-shadow: 0 0 0 3px var(--primaria-300); border-radius: 999px; }
+
+/* --- frase de leitura da aba ------------------------------------------------------ */
+.ind-pagina .ind-leitura {
+  padding: var(--e-4) var(--e-5);
+  border-left: 0;
+  border-radius: var(--ind-raio-sm);
+  background: var(--primaria-100);
+}
+
+/* --- cartões de análise -------------------------------------------------------------- */
+.ind-pagina .cartao {
+  padding: var(--e-6);
+  border: 0;
+  border-radius: var(--ind-raio);
+  box-shadow: var(--ind-sombra);
+}
+.ind-pagina .cartao__titulo { font-size: var(--txt-lg); font-weight: 700; }
+.ind-pagina .ind-cartao__descricao { margin-top: var(--e-1); }
+
+/* Barras e trilhos mais grossos e arredondados, como a barra de progresso das auditorias. */
+.ind-pagina .ind-ranking__trilho { height: 6px; }
+.ind-pagina .ind-composicao__barra { height: 16px; }
+.ind-pagina .ind-ranking__item { border-bottom-color: var(--surface-2); }
+.ind-pagina .ind-ranking__pos { width: 28px; height: 28px; background: var(--primaria-100); color: var(--primaria-700); }
+
+@media (max-width: 700px) {
+  .ind-pagina .cartao { padding: var(--e-5); }
+  .ind-periodos { overflow-x: auto; }
+  .ind-pagina .abas { border-radius: var(--ind-raio-sm); }
+  .ind-pagina .abas__item { padding: 0 var(--e-4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ind-pagina .metrica { transition: none; }
+}

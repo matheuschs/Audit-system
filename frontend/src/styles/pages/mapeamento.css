@@ -1,0 +1,103 @@
+/**
+ * Mapeamento da auditoria (`/auditorias/:id/mapeamento`), escopo `mp-*`.
+ * Nenhuma cor literal: tudo por token.
+ */
+
+.mp-corpo { display: flex; flex-direction: column; gap: var(--e-4); }
+
+.mp-painel { display: flex; flex-direction: column; gap: var(--e-3); }
+
+.mp-vazio { padding: var(--e-5); text-align: center; color: var(--texto-2); }
+
+/* --- tabela ---------------------------------------------------------------- */
+
+.mp-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: var(--raio-sm);
+  background: transparent;
+  color: var(--texto-2);
+  cursor: pointer;
+}
+.mp-toggle:hover { background: var(--surface-2); color: var(--azul-900); }
+.mp-toggle:focus-visible { outline: none; box-shadow: var(--foco-anel); }
+.mp-toggle svg { transition: transform .15s ease; }
+.mp-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+
+.mp-col-toggle { width: 1%; padding-right: 0 !important; }
+
+.mp-nome { display: flex; flex-direction: column; gap: 2px; min-width: 12rem; }
+.mp-codigo { display: flex; align-items: center; gap: var(--e-2); }
+/* Por que a divergência não é "bipado − saldo": movimentação ou edição de quantidade. */
+.mp-obs { color: var(--atencao-texto); max-width: 28rem; }
+.mp-qtd { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.mp-detalhe > td { background: var(--surface-2); padding: var(--e-3) var(--e-4) var(--e-4) !important; }
+.mp-detalhe .tabela-wrapper { border-radius: var(--raio); }
+
+/* --- onde / quem ----------------------------------------------------------- */
+
+.mp-chips { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+
+/* Chip de local: o setor e, colada, a quantidade bipada ali. */
+.mp-onde {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--azul-300);
+  border-radius: var(--raio-sm);
+  background: var(--azul-100);
+  color: var(--azul-900);
+  font-size: var(--txt-xs);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.mp-onde__setor { padding: 1px var(--e-2); font-weight: 600; }
+.mp-onde__qtd {
+  padding: 1px var(--e-2);
+  background: var(--surface);
+  border-left: 1px solid var(--azul-300);
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-pessoas { display: flex; flex-direction: column; gap: var(--e-1); }
+.mp-pessoa { display: inline-flex; align-items: center; gap: var(--e-2); white-space: nowrap; }
+.mp-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--azul-100);
+  color: var(--azul-700);
+  font-size: var(--txt-xs);
+  font-weight: 700;
+}
+.mp-pessoa__qtd { color: var(--texto-2); font-variant-numeric: tabular-nums; }
+
+.mp-nota { color: var(--texto-2); font-size: var(--txt-xs); }
+
+@media (max-width: 767px) {
+  .mp-nome { min-width: 0; }
+
+  /* O detalhe ocupa a largura toda: no celular `.tabela td` é flex e
+     encolheria a tabela interna para o lado. */
+  .mp-detalhe > td { display: block; }
+
+  /* O botão de abrir fica sozinho, no canto, acima dos campos do cartão. */
+  .mp-col-toggle { display: flex; justify-content: flex-end; padding-bottom: 0 !important; }
+
+  /* Quem e onde empilham de baixo do rótulo, não ao lado dele. */
+  .mp-painel .tabela td { flex-wrap: wrap; }
+  .mp-pessoas, .mp-chips { align-items: flex-start; }
+}
+
+/* Linha que abre a recontagem do produto (23/11/2026): parece clicável, com foco visível. */
+.mp-linha-clicavel { cursor: pointer; }
+.mp-linha-clicavel:hover > td { background: var(--surface-2); }
+.mp-linha-clicavel:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--azul-700, #1f6f8b); }

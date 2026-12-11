@@ -1,0 +1,753 @@
+/* ==========================================================================
+   T11 — Detalhe da Auditoria
+
+   Composição validada como mockup em `/mockups/auditorias/detalhe` (aprovada
+   antes desta implementação). Este arquivo é a versão de PRODUÇÃO — mesmas
+   decisões visuais, sem mudança de classe.
+
+   Seletores escopados sob `.aud-det*`. Não há build nem import dinâmico de
+   CSS neste projeto: todo arquivo de `styles/pages/` é carregado por `<link>`
+   em TODA rota — sem prefixo, este arquivo vazaria para outras telas.
+
+   Reaproveita classes já existentes sem redefini-las: `.passos`/
+   `.passos__item` (o stepper, mesmo de `dados.css`), `.cartao`, `.btn*`,
+   `.indicadores-resumo`/`.metrica` (de `divergencias.css`), `.lista-simples`,
+   `.selo`, `.grafico-arco` (do `GaugeArc`). Nenhuma cor literal: tudo por
+   token de `tokens.css`.
+   ========================================================================== */
+
+/* --- largura da página ------------------------------------------------------ */
+.shell__conteudo:has(.aud-det) {
+  max-width: 72rem;
+}
+
+.aud-det {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-4);
+  min-width: 0;
+}
+
+/* --- trilha de etapas -------------------------------------------------------
+
+   `.passos`/`.passos__item` já existem em `dados.css`. Aqui a fonte do
+   "passo atual" é o STATUS da auditoria, não um estado de wizard — mesmo
+   componente visual, fonte de verdade diferente. */
+.aud-det__trilha {
+  font-size: var(--txt-sm);
+  /* Sem isto, o flex item cresce até a largura do conteúdo (5 pílulas) e
+     empurra a PÁGINA para o lado — o `overflow-x: auto` de `.passos` só
+     passa a valer quando o próprio container tem permissão de encolher. */
+  min-width: 0;
+}
+
+/* --- selo de status + reaberta -----------------------------------------------
+   O número e a loja já vêm do cabeçalho genérico (`.pagina-titulo`/
+   `.pagina-sub`); isto complementa com status e o selo de reabertura. */
+.aud-det__titulo-linha {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  flex-wrap: wrap;
+}
+/* RN-33: uma auditoria reaberta nunca deve voltar a parecer uma finalização
+   comum. O campo já vem do backend (`reaberta`); a tela antiga nunca o
+   exibia. Mesmo tom (teal da marca) do selo equivalente na T09. */
+.aud-det__selo-reaberta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--txt-xs);
+  font-weight: 600;
+  color: var(--destaque-700);
+  background: var(--destaque-100);
+  border-radius: var(--raio-sm);
+  padding: 2px var(--e-2);
+}
+
+/* --- grade principal: progresso + equipe ------------------------------------
+
+   Duas colunas a partir de 860px — o card de progresso é mais largo (é o
+   protagonista da referência, com o arco central); a equipe ocupa menos. */
+.aud-det__grade-principal {
+  display: grid;
+  gap: var(--e-4);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 860px) {
+  .aud-det__grade-principal {
+    grid-template-columns: 1.4fr 1fr;
+    align-items: stretch;
+  }
+}
+
+/* --- card "Progresso do ciclo" ---------------------------------------------- */
+.aud-det__progresso-sub {
+  margin: 0 0 var(--e-4);
+}
+.aud-det__progresso-real {
+  display: flex;
+  align-items: center;
+  gap: var(--e-5);
+  flex-wrap: wrap;
+}
+.aud-det__arco {
+  position: relative;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+}
+.aud-det__arco-valor {
+  position: absolute;
+  font-size: var(--txt-lg);
+  font-weight: 700;
+  color: var(--texto);
+  font-variant-numeric: tabular-nums;
+}
+.aud-det__progresso-legenda {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.aud-det__progresso-etapa {
+  font-weight: 600;
+  color: var(--texto);
+}
+
+/* Sem contagem ativa (ou sem permissão) — mostra a etapa, sem arco. Um
+   número grande no lugar do arco mantém a mesma hierarquia visual sem
+   inventar um percentual que a etapa não representa. */
+.aud-det__progresso-etapa-so {
+  display: flex;
+  align-items: center;
+  gap: var(--e-4);
+}
+.aud-det__progresso-numero {
+  font-size: var(--txt-3xl);
+  font-weight: 700;
+  color: var(--primaria-700);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.aud-det__progresso-legenda-so {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.aud-det__progresso-legenda-so > span:first-child {
+  font-weight: 600;
+  color: var(--texto);
+}
+
+/* --- grade secundária: snapshot + contagem + checklist + informações -------- */
+.aud-det__grade-secundaria {
+  display: grid;
+  gap: var(--e-4);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) {
+  .aud-det__grade-secundaria {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1180px) {
+  .aud-det__grade-secundaria {
+    grid-template-columns: repeat(4, 1fr);
+    align-items: stretch;
+  }
+}
+
+/* --- cards genéricos --------------------------------------------------------- */
+.aud-det__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+}
+.aud-det__card--largo {
+  grid-column: 1 / -1;
+}
+.aud-det__card-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--e-2);
+}
+.aud-det__card-topo .cartao__titulo {
+  margin: 0;
+}
+
+/* Par de números grandes, usado em Snapshot e Contagem. */
+.aud-det__numeros {
+  display: flex;
+  gap: var(--e-5);
+}
+.aud-det__numeros > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.aud-det__numeros strong {
+  font-size: var(--txt-xl);
+  font-weight: 700;
+  color: var(--texto);
+  font-variant-numeric: tabular-nums;
+}
+.aud-det__numero-atencao {
+  color: var(--atencao-texto) !important;
+}
+.aud-det__oculto {
+  color: var(--texto-3) !important;
+  font-weight: 400 !important;
+}
+.aud-det__oculto-nota {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 0;
+}
+
+.aud-det__por-auditor {
+  margin: 0;
+}
+.aud-det__por-auditor li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--e-2);
+  padding: var(--e-1) 0;
+  border-bottom: 1px solid var(--linha);
+}
+.aud-det__por-auditor li:last-child {
+  border-bottom: 0;
+}
+
+/* --- equipe: avatar de iniciais ---------------------------------------------- */
+.aud-det__participante {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+}
+/* `.eq-avatar` (drawer "Gerenciar equipe") é o mesmo avatar — sem esta
+   regra as iniciais apareciam soltas, sem o círculo. */
+.aud-det__avatar,
+.eq-avatar {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: var(--primaria-100);
+  color: var(--primaria-900);
+  font-size: var(--txt-xs);
+  font-weight: 700;
+}
+.aud-det__ver-mais {
+  margin: 0;
+}
+
+/* --- checklist ---------------------------------------------------------------
+
+   Cada pendência é honestamente um ALERTA (âmbar), não um item de lista
+   comum — é o que falta para a etapa seguinte acontecer. Quando a lista
+   está vazia, uma única linha de confirmação (verde) substitui, nunca uma
+   lista vazia sem explicação. */
+.aud-det__checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+}
+.aud-det__checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-2);
+  font-size: var(--txt-sm);
+  color: var(--texto-2);
+}
+.aud-det__checklist-icone {
+  flex: 0 0 auto;
+  color: var(--sobra);
+  margin-top: 1px;
+}
+.aud-det__checklist-ok {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  margin: 0;
+  color: var(--conforme);
+  font-weight: 600;
+}
+
+/* --- observações --------------------------------------------------------------- */
+.aud-det__observacao {
+  margin: 0;
+  color: var(--texto-2);
+  line-height: 1.55;
+}
+
+/* --- ações rápidas -------------------------------------------------------------
+
+   Grade de botões reais (`.btn`/`.btn--primario`/`.btn--secundario`/
+   `.btn--perigo`, os mesmos componentes de sempre) em vez da barra linear
+   de até 9 botões — cada ação ocupa uma célula uniforme, sem competir por
+   espaço horizontal quando há muitas ao mesmo tempo. */
+.aud-det__acoes-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: var(--e-2);
+}
+.aud-det__acoes-grade .btn {
+  width: 100%;
+  justify-content: flex-start;
+  /* Rótulo longo ("Códigos não identificados") quebra em vez de ser cortado. */
+  white-space: normal;
+  text-align: left;
+  line-height: 1.25;
+  padding-top: var(--e-2);
+  padding-bottom: var(--e-2);
+}
+/* Cancelar é destrutivo e raro: contorno vermelho, não um bloco vermelho
+   cheio competindo com "Abrir contagem" (a ação principal da grade). A
+   confirmação continua no modal. */
+.aud-det__acoes-grade .btn--perigo {
+  background: var(--surface);
+  color: var(--perigo);
+  border-color: color-mix(in srgb, var(--perigo) 45%, var(--surface));
+}
+.aud-det__acoes-grade .btn--perigo:hover:not(:disabled) { background: var(--falta-100); }
+
+/* --- drawer "Gerenciar equipe" (T12) ------------------------------------------
+
+   Conteúdo do drawer aberto a partir do card Equipe acima. Escopado `.eq-*`
+   porque vive dentro do `<dialog class="drawer">` de `Drawer.js`, anexado a
+   `document.body` (fora de `.aud-det`) — não é um bloco da página em si. */
+.eq-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+}
+
+/* Grupos por papel (Gestor → Responsável da loja → Auditor → Observador).
+   O separador é a faixa do título: borda grossa à esquerda na cor do papel
+   + linha divisória acima de cada grupo a partir do segundo. */
+.eq-grupos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-4);
+}
+.eq-grupo + .eq-grupo {
+  padding-top: var(--e-4);
+  border-top: 2px solid var(--linha);
+}
+.eq-grupo__titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-2);
+  margin: 0 0 var(--e-3);
+  padding: var(--e-2) var(--e-3);
+  border-left: 4px solid var(--eq-cor, var(--texto-3));
+  border-radius: 0 var(--raio) var(--raio) 0;
+  background: var(--surface-2);
+  font-size: var(--txt-sm);
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  color: var(--texto-2);
+}
+.eq-grupo__contagem {
+  min-width: 1.5rem;
+  padding: 0 var(--e-2);
+  border-radius: 999px;
+  background: var(--surface);
+  text-align: center;
+  color: var(--texto-2);
+}
+.eq-grupo--gestor           { --eq-cor: var(--primaria-700); }
+.eq-grupo--responsavel_loja { --eq-cor: var(--destaque-700); }
+.eq-grupo--auditor          { --eq-cor: var(--texto-2); }
+.eq-grupo--observador       { --eq-cor: var(--texto-3); }
+
+.eq-grupos--compacto { gap: var(--e-3); }
+.eq-grupos--compacto .eq-grupo + .eq-grupo { padding-top: var(--e-3); }
+.eq-grupos--compacto .eq-grupo__titulo {
+  margin-bottom: var(--e-2);
+  padding: 2px var(--e-2);
+  font-size: var(--txt-xs);
+}
+
+.eq-cartao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+  padding: var(--e-3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+}
+
+.eq-cartao__topo {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+}
+.eq-cartao__id {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.eq-cartao__id strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Papel — cor discreta, nunca a única forma de diferenciar (o rótulo
+   textual já diz "Gestor"/"Auditor"/"Observador"). */
+.eq-selo-papel--gestor     { color: var(--primaria-700);   background: var(--primaria-100); }
+.eq-selo-papel--auditor    { color: var(--texto-2);    background: var(--surface-2); }
+.eq-selo-papel--observador { color: var(--texto-3);    background: var(--surface-2); }
+.eq-selo-papel--responsavel_loja { color: var(--destaque-700); background: var(--destaque-100); }
+
+.eq-cartao__area {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  color: var(--texto-3);
+}
+.eq-area-select {
+  width: auto;
+  min-height: 2rem;
+  padding: 2px var(--e-2);
+  font-size: var(--txt-sm);
+  color: var(--texto-2);
+  background: var(--surface-2);
+  border-color: var(--linha);
+}
+
+.eq-cartao__progresso {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: var(--e-2);
+  border-top: 1px solid var(--linha);
+}
+.eq-cartao__numeros {
+  display: flex;
+  gap: var(--e-4);
+}
+.eq-cartao__numeros strong {
+  font-size: var(--txt-md);
+  font-weight: 700;
+  color: var(--texto);
+  font-variant-numeric: tabular-nums;
+}
+.eq-cartao__sem-progresso {
+  padding-top: var(--e-2);
+  border-top: 1px solid var(--linha);
+  margin: 0;
+}
+
+.eq-cartao__remover {
+  align-self: flex-end;
+  color: var(--falta);
+}
+
+/* Guia de próximos passos (detalheGuia.js): o passo atual em destaque,
+   os demais como trilha compacta. */
+.aud-guia { border-left: 4px solid var(--acao-cta); }
+.aud-guia__atual {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+  padding: var(--e-3) var(--e-4);
+  border-radius: var(--raio);
+  background: var(--destaque-50);
+}
+.aud-guia__rotulo {
+  font-size: var(--txt-xs);
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--acao-cta);
+}
+.aud-guia__titulo { font-size: var(--txt-lg); color: var(--primaria-900); }
+.aud-guia__texto { margin: 0; color: var(--texto-2); }
+.aud-guia__acoes { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+.aud-guia__lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2) var(--e-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aud-guia__item { display: flex; align-items: center; gap: var(--e-2); font-size: var(--txt-sm); color: var(--texto-2); }
+.aud-guia__marca {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: 1px solid var(--linha);
+  font-size: var(--txt-xs);
+  font-weight: 700;
+}
+.aud-guia__item--feito .aud-guia__marca { background: var(--conforme-100); border-color: var(--conforme); color: var(--conforme); }
+.aud-guia__item--atual { color: var(--primaria-900); font-weight: 700; }
+.aud-guia__item--atual .aud-guia__marca { background: var(--acao-cta); border-color: var(--acao-cta); color: var(--surface); }
+
+/* Card ou botão que executa o passo atual. */
+.aud-guia-alvo { outline: 3px solid var(--acao-cta); outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .aud-guia-alvo { animation: aud-guia-pulso 1.6s ease-in-out 3; }
+}
+@keyframes aud-guia-pulso {
+  50% { outline-color: var(--destaque-100); }
+}
+
+.aud-det__areas-acoes { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+
+/* --- "Mais ações" recolhido (o passo atual já está no guia) --------------- */
+.aud-det__mais > .aud-det__mais-titulo {
+  cursor: pointer;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  color: var(--primaria-800);
+}
+.aud-det__mais[open] > .aud-det__mais-titulo { margin-bottom: var(--e-3); }
+/* Telas iniciais: as ações secundárias ficam soltas, sem cartão recolhido. */
+.aud-det__acoes-linha { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); }
+/* Cancelar na mesma linha, à direita; quebra de linha no celular mantém o canto direito. */
+.aud-det__acoes-linha > .aud-det__acoes-direita { margin-left: auto; }
+
+/* --- cartão Setores (setores atribuídos) ---------------------------------- */
+.sd-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e-3); }
+.sd-setor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+  padding: var(--e-3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--surface-2);
+}
+.sd-setor__topo { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); }
+.sd-setor__acoes { display: inline-flex; gap: 2px; margin-left: auto; }
+.sd-chips { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+.sd-setor .btn { align-self: flex-start; min-height: 44px; }
+.sd-barra {
+  position: relative;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--linha);
+  overflow: hidden;
+}
+.sd-barra__cheia { position: absolute; inset: 0 auto 0 0; background: var(--primaria-300); }
+.sd-barra__texto {
+  position: relative;
+  display: block;
+  text-align: center;
+  font-size: var(--txt-xs);
+  font-weight: 700;
+  line-height: 18px;
+  color: var(--primaria-800);
+}
+
+/* Cancelar auditoria: sempre à vista, alinhado à direita, sem competir com o CTA do guia. */
+.aud-det__cancelar { display: flex; justify-content: flex-end; }
+.aud-det__cancelar .btn { min-height: 48px; }
+
+/* --- horários reais (04/11/2026) ------------------------------------------ */
+.aud-horarios__subtitulo { margin: var(--e-4) 0 var(--e-2); font-size: var(--txt-sm); color: var(--primaria-900); }
+.aud-horarios__lista, .aud-horarios__pessoas { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-2); }
+.aud-horarios__setor { padding: var(--e-3); border: 1px solid var(--linha); border-radius: var(--raio); }
+.aud-horarios__setor-topo { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--e-1) var(--e-3); }
+.aud-horarios__pessoas { margin-top: var(--e-2); gap: var(--e-1); }
+.aud-horarios__pessoas li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--e-2); font-size: var(--txt-sm); }
+
+/* Contar: à vista, logo abaixo do guia (o gestor também bipa). */
+.aud-det__contar { display: flex; }
+.aud-det__contar-botao { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-1); min-height: 48px; min-width: 12rem; }
+
+/* --- cartão Leituras recusadas (gestor, RN-70) ------------------------------ */
+.recusadas-det__lista { display: flex; flex-direction: column; gap: var(--e-3); margin: 0; padding: 0; }
+.recusada-acoes { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-2); }
+.recusada-acoes .campo { flex: 1 1 12rem; min-width: 0; min-height: 44px; }
+.recusada-acoes .btn { min-height: 44px; flex: 0 1 auto; }
+@media (max-width: 520px) {
+  .recusada-acoes .btn { flex: 1 1 100%; }
+}
+
+/* ==========================================================================
+   Visual arredondado (11/12/2026) — mesma linguagem do mockup da lista de
+   Auditorias (`al-*`): cartões sem borda, raio grande, sombra suave, pílulas
+   com ponto de cor, avatares e barras finas. Só CSS escopado em `.aud-det`
+   (mais a trilha de etapas do cartão de progresso); nenhuma regra, rótulo ou
+   permissão mudou.
+   ========================================================================== */
+.aud-det {
+  --ad-raio: 20px;
+  --ad-raio-sm: 14px;
+  --ad-sombra: 0 1px 2px rgba(27, 43, 75, .04), 0 8px 24px -12px rgba(27, 43, 75, .16);
+  --ad-sombra-hover: 0 2px 4px rgba(27, 43, 75, .06), 0 16px 32px -14px rgba(27, 43, 75, .28);
+  gap: var(--e-5);
+}
+
+/* --- cartões ------------------------------------------------------------- */
+.aud-det .cartao {
+  border: 0;
+  border-radius: var(--ad-raio);
+  box-shadow: var(--ad-sombra);
+  padding: var(--e-5) var(--e-6);
+}
+.aud-det .cartao__titulo {
+  font-size: var(--txt-lg);
+  font-weight: 700;
+  color: var(--primaria-900);
+}
+.aud-det .cartao__cabecalho {
+  display: flex; align-items: center; gap: var(--e-3); flex-wrap: wrap;
+}
+
+/* --- status no topo ------------------------------------------------------ */
+.aud-det__titulo-linha .selo,
+.sd-chips .selo,
+.linha-tempo__item .selo {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 14px; border-radius: 999px; border-color: transparent;
+  font-size: var(--txt-sm); font-weight: 600;
+}
+.aud-det__titulo-linha .selo::before,
+.sd-chips .selo::before,
+.linha-tempo__item .selo::before {
+  content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor;
+}
+.aud-det__selo-reaberta { border-radius: 999px; padding: 5px 14px; font-size: var(--txt-sm); }
+
+/* --- botões em pílula ---------------------------------------------------- */
+.aud-det .btn { border-radius: 999px; }
+.aud-det .btn--primario,
+.aud-det .btn--destaque {
+  box-shadow: 0 8px 18px -10px var(--acao-cta, var(--destaque));
+}
+.aud-det .btn--secundario {
+  background: var(--surface); border-color: transparent; color: var(--primaria-900);
+  box-shadow: var(--ad-sombra);
+  transition: background .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.aud-det .btn--secundario:hover:not(:disabled) {
+  background: var(--primaria-100); transform: translateY(-1px); box-shadow: var(--ad-sombra-hover);
+}
+.aud-det__acoes-grade .btn { padding-left: var(--e-4); padding-right: var(--e-4); }
+.aud-det__acoes-grade .btn--secundario { background: var(--surface-2); box-shadow: none; }
+.aud-det__acoes-grade .btn--secundario:hover:not(:disabled) { background: var(--primaria-100); box-shadow: none; }
+.aud-det .btn--pequeno { min-height: 40px; padding-left: var(--e-4); padding-right: var(--e-4); }
+
+/* --- guia do próximo passo ----------------------------------------------- */
+.aud-det .aud-guia { border-left: 0; }
+.aud-guia__atual { border-radius: var(--ad-raio-sm); padding: var(--e-4) var(--e-5); }
+.aud-guia__marca { border-width: 2px; }
+
+/* --- progresso do ciclo --------------------------------------------------- */
+.aud-det__progresso-numero {
+  display: grid; place-items: center; flex: 0 0 auto;
+  width: 5.5rem; height: 5.5rem; border-radius: 24px;
+  background: var(--primaria-100); color: var(--primaria-900); font-size: var(--txt-2xl);
+}
+.aud-det__progresso-legenda-so > span:first-child { font-size: var(--txt-lg); }
+.aud-det__etapas {
+  list-style: none; margin: var(--e-5) 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--e-2);
+}
+.aud-det__etapas-item { display: flex; flex-direction: column; gap: var(--e-2); min-width: 0; }
+.aud-det__etapas-item i { display: block; height: 8px; border-radius: 999px; background: var(--surface-2); }
+.aud-det__etapas-item span {
+  font-size: var(--txt-xs); color: var(--texto-3); overflow-wrap: anywhere;
+}
+.aud-det__etapas-item[data-estado='concluido'] i { background: var(--conforme); }
+.aud-det__etapas-item[data-estado='atual'] i { background: var(--primaria-500); }
+.aud-det__etapas-item[data-estado='atual'] span { color: var(--primaria-900); font-weight: 700; }
+@media (max-width: 520px) { .aud-det__etapas-item span { display: none; } }
+
+/* --- equipe --------------------------------------------------------------- */
+.aud-det__avatar, .eq-avatar {
+  width: 2.5rem; height: 2.5rem; font-size: var(--txt-sm);
+}
+.aud-det__participante { gap: var(--e-3); }
+.aud-det__participante strong { display: block; }
+.eq-grupo__titulo {
+  border-left: 0; border-radius: 999px; padding: 4px var(--e-3);
+  background: var(--surface-2); color: var(--eq-cor, var(--texto-2));
+  font-size: var(--txt-xs); letter-spacing: .06em;
+}
+.eq-grupo + .eq-grupo { border-top: 0; padding-top: var(--e-3); }
+.eq-grupos--compacto .eq-grupo__titulo { padding: 4px var(--e-3); }
+.eq-cartao { border: 0; border-radius: var(--ad-raio-sm); background: var(--surface-2); padding: var(--e-4); }
+
+/* --- setores --------------------------------------------------------------- */
+.sd-setor {
+  border: 0; border-radius: var(--ad-raio-sm); background: var(--surface-2);
+  padding: var(--e-4) var(--e-5); gap: var(--e-3);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.sd-setor:hover { transform: translateY(-1px); box-shadow: var(--ad-sombra); }
+.sd-setor__topo strong { font-size: var(--txt-md); color: var(--primaria-900); }
+.sd-barra { height: 20px; border: 0; background: var(--surface); }
+.sd-barra__cheia { background: var(--primaria-300); border-radius: 999px; }
+
+/* --- apuração e números --------------------------------------------------- */
+.aud-det .indicadores-resumo .metrica {
+  border: 0; border-radius: var(--ad-raio-sm); background: var(--surface-2); padding: var(--e-4);
+}
+.aud-det__numeros > div {
+  padding: var(--e-3) var(--e-4); border-radius: var(--ad-raio-sm); background: var(--surface-2); flex: 1;
+}
+.aud-det__numeros strong { font-size: var(--txt-xl); color: var(--primaria-900); }
+
+/* --- listas internas ------------------------------------------------------- */
+.aud-det .linha-item {
+  padding: var(--e-3) var(--e-4); border-radius: var(--ad-raio-sm); background: var(--surface-2); border: 0;
+}
+.aud-det .resumo dt { color: var(--texto-3); }
+.aud-horarios__setor { border: 0; border-radius: var(--ad-raio-sm); background: var(--surface-2); }
+.aud-det__checklist li { padding: var(--e-2) var(--e-3); border-radius: 12px; background: var(--atencao-100); color: var(--atencao-texto); }
+.aud-det__checklist-icone { color: var(--atencao-texto); }
+.aud-det__checklist-ok { padding: var(--e-3) var(--e-4); border-radius: var(--ad-raio-sm); background: var(--conforme-100); color: var(--conforme-texto); }
+
+/* --- histórico de status em linha do tempo ------------------------------- */
+.aud-det .linha-tempo { position: relative; display: flex; flex-direction: column; gap: var(--e-3); }
+.aud-det .linha-tempo__item { padding: var(--e-3) var(--e-4); border-radius: var(--ad-raio-sm); background: var(--surface-2); }
+
+@media (max-width: 520px) {
+  .aud-det .cartao { padding: var(--e-4); }
+  .aud-det__progresso-numero { width: 4.5rem; height: 4.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aud-det .btn--secundario, .sd-setor { transition: none; }
+  .aud-det .btn--secundario:hover:not(:disabled), .sd-setor:hover { transform: none; }
+}
+
+/* --- ajustes após validação visual ---------------------------------------- */
+/* Quatro colunas espremiam Checklist e Informações; duas dão ar aos cartões. */
+@media (min-width: 1180px) {
+  .aud-det__grade-secundaria { grid-template-columns: repeat(2, 1fr); }
+}
+/* Números grandes (valor a custo) quebram linha em vez de vazar do cartão. */
+.aud-det__numeros { flex-wrap: wrap; }
+.aud-det__numeros > div { min-width: 0; flex: 1 1 8rem; }
+.aud-det__numeros strong { overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  .aud-det__numeros strong { font-size: var(--txt-lg); }
+}
+.aud-det__numeros > div { flex: 1 1 auto; }
+.aud-det__numeros strong { overflow-wrap: normal; white-space: nowrap; font-size: var(--txt-lg); }

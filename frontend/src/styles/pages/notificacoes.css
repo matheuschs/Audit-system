@@ -1,0 +1,354 @@
+/**
+ * Central de notificações e preferências pessoais.
+ *
+ * Reaproveita `.selo-filtro` (Prioridades) para as abas e `.selo`/`.cartao`
+ * (Central) para severidade e agrupamento — a única peça nova de verdade é o
+ * `.interruptor`, porque o projeto não tinha widget de liga/desliga até aqui.
+ */
+
+/* --- abas (pill-chip, mesmo padrão de Prioridades/Central) ------------------- */
+.notificacoes-abas {
+  display: flex;
+  gap: var(--e-2);
+  flex-wrap: wrap;
+}
+
+/* --- lista -------------------------------------------------------------- */
+.notificacoes-lista {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  overflow: hidden;
+}
+
+.notificacao-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-3);
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  padding: var(--e-4);
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--linha);
+  cursor: pointer;
+  color: var(--texto);
+}
+.notificacoes-lista .notificacao-item:last-child { border-bottom: none; }
+.notificacao-item:hover { background: var(--surface-2); }
+.notificacao-item--nao-lida { background: var(--primaria-100); }
+.notificacao-item--nao-lida:hover { filter: brightness(0.98); }
+
+.notificacao-item__icone {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--texto-2);
+}
+.notificacao-item__icone--critico { background: var(--falta-100); color: var(--crit-critica); }
+.notificacao-item__icone--alto    { background: var(--destaque-100); color: var(--destaque-700); }
+.notificacao-item__icone--medio   { background: var(--atencao-100); color: var(--atencao-texto); }
+.notificacao-item__icone--info    { background: var(--primaria-100); color: var(--primaria-700); }
+
+.notificacao-item__corpo {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.notificacao-item__topo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e-2);
+  flex-wrap: wrap;
+}
+.notificacao-item__topo strong { font-size: var(--txt-sm); font-weight: 600; }
+.notificacao-item__resumo { font-size: var(--txt-sm); color: var(--texto-2); }
+.notificacao-item__quando { font-size: var(--txt-xs); color: var(--texto-3); }
+
+.notificacao-item__ponto {
+  flex: 0 0 auto;
+  width: .6rem;
+  height: .6rem;
+  border-radius: 50%;
+  background: var(--primaria-500);
+  margin-top: 6px;
+}
+
+.notificacoes-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e-2);
+  padding: var(--e-6) var(--e-4);
+  text-align: center;
+  color: var(--texto-3);
+}
+
+/* Quarta variante de severidade, ao lado de `.selo--critico/alto/medio`
+   (definidas em pages/central.css) — informativa não tem cor de alerta, usa o
+   azul institucional. */
+.selo--info { background: var(--primaria-100); color: var(--primaria-700); }
+
+/* --- preferências --------------------------------------------------------- */
+.preferencias-pagina { gap: var(--e-4); }
+.preferencias-descricao { margin-top: 2px; }
+
+.preferencias-canais {
+  display: flex;
+  gap: var(--e-3);
+  flex-wrap: wrap;
+  margin-top: var(--e-3);
+}
+
+.preferencias-eventos {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--e-2);
+}
+
+.preferencia-evento {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-4);
+  flex-wrap: wrap;
+  padding: var(--e-3) 0;
+  border-top: 1px solid var(--linha);
+}
+.preferencias-eventos .preferencia-evento:first-child { border-top: none; padding-top: var(--e-2); }
+
+.preferencia-evento__texto { display: flex; flex-direction: column; gap: 2px; min-width: 14rem; flex: 1 1 16rem; }
+.preferencia-evento__topo { display: flex; align-items: baseline; gap: var(--e-2); flex-wrap: wrap; }
+.preferencia-evento__topo strong { font-size: var(--txt-sm); font-weight: 600; }
+.preferencia-evento__obrigatorio {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--txt-xs);
+  color: var(--crit-critica);
+}
+
+.preferencia-evento__canais {
+  display: flex;
+  gap: var(--e-2);
+  flex-wrap: wrap;
+  /* `flex: 0 0 auto` mantinha a largura natural dos 3 botões lado a lado —
+     em telas estreitas isso ultrapassava a borda do cartão (o toggle
+     "Push" saía cortado) em vez de quebrar para a linha seguinte, porque
+     um bloco de largura fixa não encolhe para caber. `flex: 1 1 auto` com
+     `max-width: 100%` deixa o grupo se ajustar à largura disponível, e o
+     `flex-wrap: wrap` acima passa a quebrar de verdade quando os toggles
+     não cabem numa linha só. */
+  flex: 1 1 auto;
+  max-width: 100%;
+}
+
+/* --- interruptor (único widget de liga/desliga do projeto) ------------------ */
+.interruptor {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  font: inherit;
+  font-size: var(--txt-sm);
+  color: var(--texto-2);
+  background: var(--surface);
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  padding: 6px var(--e-3) 6px 6px;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+.interruptor:hover:not(:disabled) { border-color: var(--linha-2); }
+.interruptor:focus-visible { outline: 2px solid var(--primaria-500); outline-offset: 2px; }
+.interruptor:disabled { cursor: not-allowed; opacity: .8; }
+
+.interruptor__trilho {
+  position: relative;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 1.1rem;
+  border-radius: 999px;
+  background: var(--linha-2);
+  transition: background .15s ease;
+}
+.interruptor__bolinha {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: .9rem;
+  height: .9rem;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+  transition: transform .15s ease;
+}
+.interruptor[aria-pressed='true'] .interruptor__trilho { background: var(--primaria-500); }
+.interruptor[aria-pressed='true'] .interruptor__bolinha { transform: translateX(.9rem); }
+/* Obrigatório: sempre ligado, cor de crítico em vez de azul — a pessoa vê que
+   isto não é uma preferência normal antes mesmo de tentar clicar. */
+.interruptor:disabled[aria-pressed='true'] .interruptor__trilho { background: var(--crit-critica); }
+
+.interruptor__rotulo { white-space: nowrap; }
+.interruptor__cadeado { color: var(--crit-critica); }
+
+/* --- "O que você recebe" (leitura) — selo por canal, sem interação -------- */
+.selo-canal {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--txt-xs);
+  font-weight: 600;
+  padding: 4px var(--e-2);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.selo-canal--ligado { background: var(--conforme-100, var(--surface-2)); color: var(--conforme); }
+.selo-canal--desligado { background: var(--surface-2); color: var(--texto-3); }
+
+/* --- Regras de envio (admin) ---------------------------------------------- */
+.regras-layout {
+  display: grid;
+  grid-template-columns: 26rem minmax(0, 1fr);
+  gap: var(--e-4);
+  align-items: start;
+}
+@media (max-width: 1000px) {
+  .regras-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.regras-layout > * { min-width: 0; }
+
+.regras-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+  position: sticky;
+  top: var(--e-4);
+}
+
+.regras-grupo__titulo {
+  font-size: var(--txt-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--texto-3);
+  padding: var(--e-2) var(--e-3) 4px;
+}
+
+.regras-evento-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-2);
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: var(--txt-sm);
+  padding: var(--e-2) var(--e-3);
+  background: none;
+  border: none;
+  border-radius: var(--raio);
+  cursor: pointer;
+  color: var(--texto);
+}
+.regras-evento-link:hover { background: var(--surface-2); }
+.regras-evento-link[aria-current='true'] { background: var(--primaria-100); color: var(--primaria-700); font-weight: 600; }
+
+.regras-detalhe { display: flex; flex-direction: column; gap: var(--e-4); }
+
+.regras-tabela-alvos { width: 100%; border-collapse: collapse; }
+.regras-tabela-alvos th, .regras-tabela-alvos td {
+  padding: var(--e-2) var(--e-3);
+  text-align: left;
+  border-bottom: 1px solid var(--linha);
+  font-size: var(--txt-sm);
+}
+.regras-tabela-alvos th { color: var(--texto-3); font-weight: 600; font-size: var(--txt-xs); text-transform: uppercase; }
+.regras-tabela-alvos td:last-child, .regras-tabela-alvos th:last-child { text-align: right; }
+
+.regras-abas-canal {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  flex-wrap: wrap;
+}
+
+.regras-busca { max-width: 22rem; }
+
+/* --- Regras de envio: lista por grupo > subgrupo > evento (02/12/2026) ------------------- */
+.rn-filtros { display: flex; gap: var(--e-2); flex-wrap: wrap; }
+.rn-filtro {
+  display: inline-flex; align-items: center; gap: var(--e-2);
+  font: inherit; font-size: var(--txt-sm); color: var(--texto-2);
+  padding: 6px 14px; border-radius: 999px; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--linha);
+}
+.rn-filtro:hover { background: var(--primaria-50); }
+.rn-filtro[aria-pressed='true'] { background: var(--primaria-100); border-color: var(--primaria-300); color: var(--primaria-900); font-weight: 600; }
+.rn-filtro__n { font-size: var(--txt-xs); background: var(--surface-2); border-radius: 999px; padding: 0 8px; color: var(--texto-2); }
+.rn-filtro[aria-pressed='true'] .rn-filtro__n { background: var(--surface); }
+
+.rn-nav { padding: var(--e-3); }
+.rn-grupos { display: flex; flex-direction: column; gap: var(--e-2); }
+
+/* Grupo (acordeão) */
+.rn-grupo { border: 1px solid var(--linha); border-radius: var(--raio); overflow: hidden; background: var(--surface); }
+.rn-grupo__cab {
+  display: flex; align-items: center; gap: var(--e-3); width: 100%;
+  font: inherit; text-align: left; padding: var(--e-3); cursor: pointer;
+  background: var(--surface); border: none; color: var(--texto);
+}
+.rn-grupo__cab:hover { background: var(--primaria-50); }
+.rn-grupo__cab[aria-expanded='true'] { background: var(--primaria-50); border-bottom: 1px solid var(--linha); }
+.rn-grupo__icone { color: var(--primaria-700); display: inline-flex; }
+.rn-grupo__nome { display: flex; flex-direction: column; font-weight: 600; font-size: var(--txt-sm); flex: 1; min-width: 0; }
+.rn-grupo__qtd { font-weight: 400; font-size: var(--txt-xs); color: var(--texto-3); }
+.rn-grupo__resumo { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.rn-grupo__seta { color: var(--texto-3); display: inline-flex; transition: transform .15s; }
+.rn-grupo__cab[aria-expanded='true'] .rn-grupo__seta { transform: rotate(90deg); }
+
+.rn-chip { font-size: var(--txt-xs); line-height: 1; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+.rn-chip--email { background: var(--primaria-100); color: var(--primaria-900); font-weight: 600; }
+.rn-chip--aviso { background: var(--atencao-100); color: var(--atencao-texto); }
+
+/* Subgrupos e eventos */
+.rn-grupo__corpo { padding: var(--e-2) var(--e-2) var(--e-3); display: flex; flex-direction: column; gap: var(--e-3); }
+.rn-sub { display: flex; flex-direction: column; gap: 2px; }
+.rn-sub__titulo {
+  font-size: var(--txt-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--texto-3); padding: var(--e-2) var(--e-3) 4px;
+}
+
+.rn-ev {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--e-3);
+  width: 100%; text-align: left; font: inherit; cursor: pointer; color: var(--texto);
+  padding: var(--e-2) var(--e-3); background: none; border: none; border-radius: var(--raio);
+  border-left: 3px solid var(--rn-prio, var(--primaria-300));
+}
+.rn-ev:hover { background: var(--surface-2); }
+.rn-ev[aria-current='true'] { background: var(--primaria-100); }
+.rn-ev--informativa { --rn-prio: var(--primaria-300); }
+.rn-ev--atencao { --rn-prio: var(--atencao); }
+.rn-ev--importante { --rn-prio: var(--destaque-600); }
+.rn-ev--critica { --rn-prio: var(--falta); }
+
+.rn-ev__texto { display: flex; flex-direction: column; min-width: 0; }
+.rn-ev__nome { font-size: var(--txt-sm); font-weight: 600; }
+.rn-ev__quem { font-size: var(--txt-xs); color: var(--texto-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rn-ev__quem--vazio { font-style: italic; }
+.rn-ev__canais { display: flex; gap: 4px; flex-shrink: 0; }
+
+.rn-canal { font-size: var(--txt-xs); font-weight: 700; padding: 3px 7px; border-radius: 4px; letter-spacing: .02em; }
+.rn-canal--email { background: var(--primaria-900); color: #fff; }
+.rn-canal--push { background: var(--primaria-100); color: var(--primaria-900); }
+.rn-canal--whatsapp { background: var(--conforme-100); color: var(--conforme-texto); }
+

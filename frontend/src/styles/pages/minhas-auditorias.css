@@ -1,0 +1,61 @@
+/* ==========================================================================
+   Minhas auditorias — tela inicial do Auditor (celular primeiro).
+   Escopo `ma-*`. Só tokens de `tokens.css`: azul domina, a CTA é a única
+   teal da tela (`.btn--destaque`), alvos de toque ≥ 48px (`--toque-min`).
+   ========================================================================== */
+
+.ma { display: flex; flex-direction: column; gap: var(--e-4); max-width: 34rem; }
+
+/* Largura de leitura de celular também no computador: o Auditor conta em pé,
+   mas abre o sistema no notebook da loja de vez em quando. */
+.shell__conteudo:has(.ma) { max-width: 40rem; }
+
+.ma-hoje {
+  display: flex; flex-direction: column; gap: var(--e-3);
+  padding: var(--e-4); border-radius: var(--raio-lg);
+  background: var(--primaria-900); color: var(--neutro-0);
+}
+.ma-hoje__topo { display: flex; justify-content: space-between; align-items: center; gap: var(--e-2); }
+.ma-hoje__rotulo {
+  font-size: var(--txt-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--fundo-suave);
+}
+.ma-hoje__loja { margin: 0; font-size: var(--txt-2xl); line-height: 1.15; }
+.ma-hoje__info {
+  margin: 0; display: flex; align-items: center; gap: var(--e-2);
+  color: var(--nav-texto); font-size: var(--txt-sm);
+}
+.ma-hoje__setores { display: flex; flex-direction: column; gap: var(--e-2); }
+.ma-hoje__legenda { font-size: var(--txt-xs); color: var(--nav-texto); text-transform: uppercase; letter-spacing: .05em; }
+.ma-hoje__espera { margin: 0; color: var(--fundo-suave); font-size: var(--txt-sm); }
+
+.ma-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--e-2); }
+.ma-chip {
+  display: inline-flex; flex-direction: column; min-height: 44px; justify-content: center;
+  padding: var(--e-1) var(--e-3); border-radius: var(--raio);
+  background: rgba(255, 255, 255, .14); line-height: 1.2;
+}
+.ma-chip span { font-size: var(--txt-xs); color: var(--nav-texto); }
+.ma-chip--concluida { background: rgba(127, 216, 180, .22); }
+.ma-chip--em_contagem { background: rgba(255, 255, 255, .24); }
+
+.ma-botao { min-height: 52px; font-size: var(--txt-md); }
+
+.ma-secao { display: flex; flex-direction: column; gap: var(--e-2); }
+.ma-secao__titulo { margin: 0; font-size: var(--txt-md); font-weight: 700; color: var(--primaria-900); }
+.ma-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-2); }
+
+.ma-item {
+  display: flex; align-items: center; gap: var(--e-3); min-height: 56px;
+  padding: var(--e-3) var(--e-4); background: var(--surface);
+  border: 1px solid var(--linha); border-radius: var(--raio-lg);
+  color: var(--texto); text-decoration: none;
+}
+.ma-item--clicavel:hover { border-color: var(--primaria-300); background: var(--primaria-50); }
+.ma-item--clicavel:focus-visible { outline: none; box-shadow: var(--foco-anel); }
+.ma-item__texto { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; flex: 1; min-width: 0; }
+.ma-item__texto .selo { margin-top: var(--e-1); }
+.ma-item__acao {
+  display: inline-flex; align-items: center; gap: 2px;
+  color: var(--primaria-700); font-weight: 600; font-size: var(--txt-sm); white-space: nowrap;
+}

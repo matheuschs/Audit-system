@@ -1,0 +1,6 @@
+{
+  "name": "stocklens-db",
+  "private": true,
+  "type": "module",
+  "description": "Migrations e seeds do StockLens (carregadas por node-pg-migrate)"
+}

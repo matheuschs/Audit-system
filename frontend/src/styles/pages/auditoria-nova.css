@@ -1,0 +1,386 @@
+/* ==========================================================================
+   T10 — Nova Auditoria
+
+   Composição validada como mockup em `/mockups/auditorias/nova` (aprovada
+   antes desta implementação). Este arquivo é a versão de PRODUÇÃO — mesmas
+   decisões visuais, sem mudança de classe.
+
+   Seletores escopados sob `.aud-nova*` / `.aud-resumo*` / `.aud-confirmacao*`.
+   Não há build nem import dinâmico de CSS neste projeto: todo arquivo de
+   `styles/pages/` é carregado por `<link>` em TODA rota — sem prefixo, este
+   arquivo vazaria para outras telas.
+
+   Reaproveita classes já existentes sem redefini-las: `.passos`/
+   `.passos__item` (`dados.css`, o wizard real de `ImportacaoPage.js`),
+   `.formulario__grade`/`.formulario__acoes`, `.resumo`, `.aviso`, `.cartao`.
+   Nenhuma cor literal: tudo por token de `tokens.css`.
+   ========================================================================== */
+
+/* --- largura da página ------------------------------------------------------
+
+   `.shell__conteudo` tem `max-width: 80rem` — apertado para caber formulário
+   + painel lateral lado a lado confortavelmente. Escape escopado via
+   `:has()`, mesma técnica de `auditorias.css`. */
+.shell__conteudo:has(.aud-nova) {
+  max-width: 64rem;
+}
+
+.aud-nova {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-5);
+  min-width: 0;
+}
+
+/* --- trilha de passos --------------------------------------------------------
+
+   `.passos`/`.passos__item` já existem em `dados.css` (usadas por
+   `ImportacaoPage.js` e `EncerramentoPage.js`) — aqui só ajustamos o
+   container para centralizar a atenção nela como elemento de abertura da
+   página, sem herdar nada de layout de tabela/formulário. */
+.aud-nova__trilha {
+  font-size: var(--txt-sm);
+  /* Sem isto, o flex item cresce até a largura do conteúdo (3 pílulas +
+     "Confirmação" por extenso) e empurra a PÁGINA para o lado — o
+     `overflow-x: auto` de `.passos` só passa a valer quando o próprio
+     container tem permissão de encolher. Achado real, medido em 375px
+     durante a validação do mockup. */
+  min-width: 0;
+}
+
+/* --- grade: formulário + painel lateral -------------------------------------
+
+   Empilha no mobile (o painel de resumo vem DEPOIS do formulário — conferir
+   antes de confirmar é mais natural que ler o resumo primeiro). A partir de
+   960px vira duas colunas, com o painel fixo (`sticky`) para acompanhar a
+   rolagem em formulários mais altos, como o passo "Escopo" com textarea. */
+.aud-nova__grade {
+  display: grid;
+  gap: var(--e-4);
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+@media (min-width: 960px) {
+  .aud-nova__grade {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+}
+
+.aud-nova__passo {
+  min-width: 0;
+}
+.aud-nova__passo .cartao__titulo {
+  margin-bottom: var(--e-4);
+}
+
+.aud-nova__acoes {
+  margin-top: var(--e-5);
+  padding-top: var(--e-4);
+  border-top: 1px solid var(--linha);
+}
+
+/* --- painel "Resumo da auditoria" --------------------------------------------
+
+   Elemento novo — não existia precedente no projeto antes desta tela
+   (nenhuma outra tela tem painel lateral reagindo a formulário). `sticky`
+   só a partir do breakpoint em que ele fica ao lado do formulário; no
+   mobile ele rola normalmente com a página, senão ficaria preso no meio da
+   tela pequena. */
+.aud-resumo {
+  padding: var(--e-4);
+}
+@media (min-width: 960px) {
+  .aud-resumo {
+    position: sticky;
+    top: var(--e-4);
+  }
+}
+.aud-resumo__titulo {
+  margin-bottom: 2px;
+}
+.aud-resumo__legenda {
+  margin: 0 0 var(--e-4);
+}
+.aud-resumo__corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+}
+
+.aud-resumo-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: var(--e-3);
+  border-bottom: 1px solid var(--linha);
+}
+.aud-resumo-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.aud-resumo-item__topo {
+  display: flex;
+  align-items: center;
+  gap: var(--e-1);
+  color: var(--texto-3);
+}
+.aud-resumo-item__icone {
+  flex: 0 0 auto;
+}
+.aud-resumo-item__rotulo {
+  font-size: var(--txt-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+.aud-resumo-item__valor {
+  font-size: var(--txt-sm);
+  font-weight: 600;
+  color: var(--texto);
+  word-break: break-word;
+}
+/* "Não informado" nunca compete visualmente com um valor de verdade — cor
+   mais fraca e peso normal, para o olho pular direto para o que já foi
+   preenchido ao revisar. */
+.aud-resumo-item__valor--vazio {
+  font-weight: 400;
+  color: var(--texto-3);
+  font-style: italic;
+}
+
+/* --- passo "Confirmação" ----------------------------------------------------- */
+
+.aud-confirmacao {
+  /* `.resumo` (de `dados.css`) já é grid auto/1fr com `dt` fraco e `dd`
+     forte — aqui só precisamos de mais respiro entre pares, porque a lista
+     é mais longa (até 8 itens) que o uso original do componente. */
+  row-gap: var(--e-3);
+}
+.aud-confirmacao dd {
+  word-break: break-word;
+}
+
+.aud-confirmacao__aviso {
+  /* `.aviso` (de `dados.css`) é um bloco simples; aqui o ícone fica ao lado
+     do texto, então precisa de flex — escopado a esta instância, a classe
+     base não muda para os outros consumidores (`EncerramentoPage`,
+     `DivergenciasPage` etc., que usam `.aviso` sem ícone ao lado). */
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-3);
+  color: var(--primaria-700);
+}
+.aud-confirmacao__aviso .sub {
+  margin: 2px 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aud-resumo-item__valor {
+    transition: none;
+  }
+}
+
+/* --- passo Equipe -----------------------------------------------------------
+   Lista de caixas de seleção rolável: a lista de usuários pode passar de
+   cem e o passo não deve empurrar o botão "Próximo" para fora da tela. */
+.aud-equipe__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+  max-height: 24rem;
+  overflow-y: auto;
+  padding: var(--e-2);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+}
+.aud-equipe__lista .campo-grupo--inline {
+  padding: var(--e-1) var(--e-2);
+  border-radius: var(--raio);
+}
+.aud-equipe__lista .campo-grupo--inline:hover { background: var(--surface-2); }
+/* E-mail longo não pode alargar a página: o texto quebra dentro da linha. */
+.aud-equipe__lista .campo-grupo--inline > div { min-width: 0; }
+.aud-equipe__lista .rotulo,
+.aud-equipe__lista .campo-dica { overflow-wrap: anywhere; }
+.aud-equipe__lista [hidden] { display: none; }
+
+/* --- setores no cadastro ----------------------------------------------------
+   Editor de setores (passo Escopo) e equipe por setor (passo Equipe). Alvos de
+   toque de 48px: o Gestor também cadastra pelo celular. */
+.aud-setores__novo {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--e-2);
+  flex-wrap: wrap;
+}
+.aud-setores__novo .campo-grupo { flex: 1 1 14rem; }
+.aud-setores__novo .campo-grupo + .campo-grupo { flex: 0 1 9rem; } /* a linha (opcional) é curta */
+.aud-setores__novo .btn { min-height: 48px; }
+.aud-setores__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+}
+.aud-setores__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-2);
+  padding: var(--e-1) var(--e-3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--surface-2);
+}
+.aud-setores__nome { font-weight: 600; }
+.aud-setores__remover { min-width: 48px; min-height: 48px; padding: 0; }
+
+.aud-setor-equipe { display: flex; flex-direction: column; gap: var(--e-3); }
+.aud-setor-equipe__titulo { margin: 0; font-size: var(--txt-md); }
+.aud-setor-equipe__chips { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+.aud-chip-auditor {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-1);
+  padding: 0 0 0 var(--e-3);
+  min-height: 40px;
+  border: 1px solid var(--primaria-300);
+  border-radius: 999px;
+  background: var(--primaria-100);
+  color: var(--primaria-800);
+  font-weight: 600;
+}
+.aud-chip-auditor__x {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -2px 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.aud-chip-auditor__x:hover { background: var(--primaria-300); }
+
+/* ==========================================================================
+   Estilo das telas novas (Auditorias, Indicadores, Central): cartões sem borda, cantos de 20px,
+   sombra suave, controles em pílula. Azul-marinho domina, branco acompanha, teal destaca.
+   Só aparência; a marcação não mudou. O painel "Resumo" vira o cartão azul-índigo da página.
+   ========================================================================== */
+.aud-nova {
+  --nv-raio: 20px;
+  --nv-sombra: 0 1px 2px rgba(27, 43, 75, .04), 0 8px 24px -12px rgba(27, 43, 75, .16);
+  gap: var(--e-6);
+}
+.shell__conteudo:has(.aud-nova) { max-width: 72rem; }
+
+/* --- trilha de passos: segmento em pílula --------------------------------------------- */
+.aud-nova__trilha.passos {
+  display: inline-flex;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 6px;
+  gap: 2px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--nv-sombra);
+}
+.aud-nova__trilha .passos__item { padding: 6px var(--e-4) 6px 6px; border-radius: 999px; font-weight: 600; }
+.aud-nova__trilha .passos__item + .passos__item::before { display: none; }
+.aud-nova__trilha .passos__numero {
+  width: 28px; height: 28px;
+  border: 0;
+  background: var(--surface-2);
+  color: var(--primaria-700);
+}
+.aud-nova__trilha .passos__item[data-estado="atual"] { background: var(--primaria-900); color: var(--neutro-0); }
+.aud-nova__trilha .passos__item[data-estado="atual"] .passos__numero { background: var(--destaque-700); color: var(--neutro-0); }
+.aud-nova__trilha .passos__item[data-estado="concluido"] { color: var(--primaria-900); }
+.aud-nova__trilha .passos__item[data-estado="concluido"] .passos__numero { background: var(--primaria-900); color: var(--neutro-0); }
+
+/* --- formulário ------------------------------------------------------------------------ */
+.aud-nova__passo.cartao {
+  padding: var(--e-7);
+  border: 0;
+  border-radius: var(--nv-raio);
+  box-shadow: var(--nv-sombra);
+}
+.aud-nova__passo .cartao__titulo { margin-bottom: var(--e-5); font-size: var(--txt-xl); font-weight: 700; }
+.aud-nova .rotulo { font-size: var(--txt-sm); font-weight: 700; color: var(--primaria-900); }
+.aud-nova .campo {
+  min-height: 48px;
+  padding-inline: var(--e-4);
+  border: 0;
+  border-radius: 14px;
+  background: var(--surface-2);
+  transition: box-shadow .15s ease, background-color .15s ease;
+}
+.aud-nova textarea.campo { padding: var(--e-3) var(--e-4); }
+.aud-nova .campo:hover:not(:disabled):not(:focus) { background: var(--primaria-50); }
+.aud-nova .campo:focus { background: var(--surface); box-shadow: 0 0 0 3px var(--primaria-300); }
+.aud-nova .campo[aria-invalid="true"] { box-shadow: 0 0 0 2px var(--falta); }
+
+/* --- ações: pílulas, "Próximo" é o CTA teal ----------------------------------------- */
+.aud-nova__acoes { margin-top: var(--e-6); padding-top: var(--e-5); border-top: 1px solid var(--surface-2); gap: var(--e-3); }
+.aud-nova__acoes .btn {
+  min-height: 48px;
+  padding-inline: var(--e-6);
+  border-radius: 999px;
+  font-weight: 600;
+}
+.aud-nova__acoes .btn--secundario { border: 0; background: var(--surface-2); color: var(--primaria-900); }
+.aud-nova__acoes .btn--secundario:hover:not(:disabled) { background: var(--primaria-100); }
+.aud-nova__acoes .btn--primario,
+.aud-nova__acoes .btn--destaque {
+  border: 0;
+  background: var(--acao-cta, var(--destaque-700));
+  color: var(--neutro-0);
+  box-shadow: 0 8px 18px -10px var(--acao-cta, var(--destaque-700));
+}
+.aud-nova__acoes .btn--primario:hover:not(:disabled) { background: var(--acao-cta-hover, #086356); }
+.aud-nova__acoes .btn--primario:disabled { background: var(--neutro-300); box-shadow: none; color: var(--neutro-0); }
+
+/* --- painel "Resumo da auditoria": o cartão azul-índigo ------------------------------------ */
+.aud-resumo.cartao {
+  padding: var(--e-6);
+  border: 0;
+  border-radius: var(--nv-raio);
+  color: var(--neutro-0);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, .16), transparent 55%),
+    linear-gradient(160deg, var(--primaria-900), var(--primaria-700));
+  box-shadow: 0 16px 32px -16px rgba(27, 43, 75, .5);
+}
+.aud-resumo .cartao__titulo, .aud-resumo__titulo { color: var(--neutro-0); font-size: var(--txt-lg); }
+.aud-resumo__legenda { color: var(--primaria-100); }
+.aud-resumo-item { border-bottom-color: rgba(255, 255, 255, .16); }
+.aud-resumo-item__topo { gap: var(--e-2); color: var(--primaria-100); }
+.aud-resumo-item__icone {
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .14);
+  color: var(--neutro-0);
+}
+.aud-resumo-item__rotulo { letter-spacing: .06em; font-weight: 700; }
+.aud-resumo-item__valor { color: var(--neutro-0); }
+.aud-resumo-item__valor--vazio { color: var(--primaria-100); opacity: .8; }
+
+/* --- confirmação, equipe e setores -------------------------------------------------------- */
+.aud-confirmacao { padding: var(--e-4); border-radius: 16px; background: var(--surface-2); }
+.aud-confirmacao__aviso { border: 0; border-radius: 16px; background: var(--fundo-suave); color: var(--primaria-900); }
+.aud-equipe__lista { padding: var(--e-3); border: 0; border-radius: 16px; background: var(--surface-2); }
+.aud-equipe__lista .campo-grupo--inline:hover { background: var(--surface); }
+.aud-setores__item { border: 0; border-radius: 14px; background: var(--fundo-suave); }
+.aud-chip-auditor { border: 0; background: var(--primaria-900); color: var(--neutro-0); }
+.aud-chip-auditor__x:hover { background: rgba(255, 255, 255, .2); }
+
+@media (max-width: 767px) {
+  .aud-nova__passo.cartao { padding: var(--e-5); }
+  .aud-resumo.cartao { padding: var(--e-5); }
+  .aud-nova__trilha.passos { border-radius: 16px; overflow-x: auto; }
+}

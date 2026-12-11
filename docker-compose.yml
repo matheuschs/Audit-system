@@ -1,0 +1,176 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: stocklens_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DATABASE_NAME}
+      POSTGRES_USER: ${DATABASE_USER}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+      TZ: ${TZ}
+      # Locale pt-BR para ordenação correta de descrições de produto
+      LANG: pt_BR.utf8
+    command:
+      - postgres
+      - -c
+      - max_connections=100
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - work_mem=16MB
+      - -c
+      - log_min_duration_statement=500   # loga query acima de 500ms (R-09)
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      # Só o próprio host: Postgres não é serviço de rede. Publicar em 0.0.0.0
+      # expõe o banco a toda a LAN (e, em produção, à internet — overlays de
+      # compose SOMAM `ports`, então o overlay de produção não consegue tirar isto).
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER} -d ${DATABASE_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks: [stocklens]
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: ${BUILD_TARGET:-development}
+    container_name: stocklens_backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Dentro da rede do compose o host é sempre "postgres" na porta 5432 do
+      # CONTAINER — independentemente do que estiver no .env (que também serve
+      # para execução fora do Docker, onde a porta pode ser outra, ex.: 5555
+      # quando já existe um PostgreSQL nativo na máquina). A aplicação monta a
+      # conexão por DATABASE_HOST + DATABASE_PORT (config/database.js), não a
+      # partir de DATABASE_URL — só o node-pg-migrate usa a URL. Sem sobrescrever
+      # a porta aqui, o backend herdava a porta do .env e falhava ao conectar
+      # (seeds/queries iam para "postgres:<porta do host>", que não existe
+      # dentro da rede do compose).
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_URL: postgres://${DATABASE_USER}:${DATABASE_PASSWORD}@postgres:5432/${DATABASE_NAME}
+      # Mesmo problema, mesma causa: o .env usado no dev nativo (cwd = backend/)
+      # tem STORAGE_LOCAL_PATH=./uploads, que resolve para backend/uploads —
+      # caminho relativo que dentro do container vira /app/backend/uploads (o
+      # WORKDIR do backend), diferente de /app/uploads, que é o único caminho
+      # que o Dockerfile cria e libera para o usuário "node", e o único que o
+      # volume nomeado "uploads:" deste compose monta.
+      STORAGE_LOCAL_PATH: /app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      # Só o próprio host: o acesso de fora passa pelo nginx (TLS, cabeçalhos,
+      # limite de corpo). A API publicada em 0.0.0.0 contornaria tudo isso.
+      - "127.0.0.1:${PORT:-3000}:3000"
+    volumes:
+      - ./backend/src:/app/backend/src
+      - ./db:/app/db
+      - uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    networks: [stocklens]
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: stocklens_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    volumes:
+      - ./frontend/src:/usr/share/nginx/html/src:ro
+      - ./frontend/index.html:/usr/share/nginx/html/index.html:ro
+    networks: [stocklens]
+
+  # Evolution API v2 — provedor oficial de WhatsApp da empresa (ver
+  # docs/notificacoes/evolution-api.md). Opcional: só sobe com
+  # `docker compose --profile whatsapp up -d`, porque exige escanear um QR
+  # code com um número de WhatsApp real antes de funcionar — não faz sentido
+  # no `docker compose up` padrão de quem só quer rodar o app.
+  evolution:
+    # atendai/evolution-api foi descontinuada no Docker Hub — o projeto migrou
+    # para o namespace evoapicloud (confirmado: atendai/evolution-api devolve
+    # 404 na API do Docker Hub; evoapicloud/evolution-api existe e baixa).
+    image: evoapicloud/evolution-api:v2.3.4
+    container_name: stocklens_evolution
+    restart: unless-stopped
+    profiles: [whatsapp]
+    environment:
+      # Usa o MESMO Postgres do app, banco próprio — sem subir um segundo
+      # container de banco só para isto.
+      DATABASE_ENABLED: 'true'
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgres://${DATABASE_USER}:${DATABASE_PASSWORD}@postgres:5432/evolution
+      AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY:-troque-esta-chave}
+      # Sem Redis nesta entrega (mesma decisão do cache de dashboards — ver
+      # CACHE_DRIVER): cache local basta para uma instância só.
+      CACHE_REDIS_ENABLED: 'false'
+      CACHE_LOCAL_ENABLED: 'true'
+      LOG_LEVEL: ERROR
+    volumes:
+      - evolution_instances:/evolution/instances
+    ports:
+      # 8081, não 8080: a porta 8080 já é do stocklens_frontend.
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      evolution-db-init:
+        condition: service_completed_successfully
+    networks: [stocklens]
+
+  # Cria o banco "evolution" dentro do stocklens_postgres antes de a Evolution subir
+  # — ela não cria o próprio banco, só as tabelas dentro dele. Roda uma vez e
+  # sai (`service_completed_successfully` acima aguarda isso).
+  evolution-db-init:
+    image: postgres:16-alpine
+    container_name: stocklens_evolution_db_init
+    restart: 'no'
+    profiles: [whatsapp]
+    environment:
+      PGPASSWORD: ${DATABASE_PASSWORD}
+    entrypoint: >
+      sh -c "psql -h postgres -U ${DATABASE_USER} -d ${DATABASE_NAME} -tc
+      \"SELECT 1 FROM pg_database WHERE datname = 'evolution'\" | grep -q 1 ||
+      psql -h postgres -U ${DATABASE_USER} -d ${DATABASE_NAME} -c \"CREATE DATABASE evolution\""
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [stocklens]
+
+  # Mailpit — SMTP de mentira com UI web, só para validar o driver SMTP de
+  # verdade (protocolo real, sem credencial de provedor nenhuma). Opcional:
+  # `docker compose --profile dev-mail up -d`. Nunca usar em produção — é
+  # only para ver, na UI (porta 8025), o e-mail que o backend mandaria.
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: stocklens_mailpit
+    restart: unless-stopped
+    profiles: [dev-mail]
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    networks: [stocklens]
+
+volumes:
+  pgdata:
+  uploads:
+  evolution_instances:
+
+networks:
+  stocklens:
+    driver: bridge

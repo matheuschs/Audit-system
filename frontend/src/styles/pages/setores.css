@@ -1,0 +1,424 @@
+/* ==========================================================================
+   Contagem por Setores (S01–S07, perfil Auditor)
+
+   Composição validada como mockup em `/mockups/auditorias/setores` antes de
+   qualquer implementação real (mesmo processo de `auditoria-detalhe.css`).
+   Seletores escopados sob `.setor*`/`.setores-*`. Reaproveita classes já
+   existentes sem redefini-las: `.cartao`, `.selo`, `.btn*`, `.resumo`,
+   `.lista-simples`, `.passos` (de `dados.css`/`components.css`) e
+   `.trat-mockup-barra` (de `tratativa.css`, a barra de seletor de cenário).
+   Nenhuma cor literal: tudo por token de `tokens.css`.
+   ========================================================================== */
+
+.setores-pagina {
+  max-width: 56rem;
+}
+
+/* --- detalhe do setor (S03) -------------------------------------------- */
+.setor-detalhe__cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--e-3);
+  flex-wrap: wrap;
+}
+
+/* `<details>` nativo — sem componente novo para uma lista que só precisa
+   recolher/expandir. `<summary>` herda o peso visual de `.cartao__titulo`
+   sem duplicar a classe (o elemento não é um <h2>). */
+.setor-detalhe__produtos summary {
+  font-size: var(--txt-lg);
+  font-weight: 600;
+  color: var(--primaria-900);
+  cursor: pointer;
+}
+.setor-detalhe__produtos[open] summary { margin-bottom: var(--e-3); }
+.setor-detalhe__produtos ul { margin-top: var(--e-2); }
+
+/* --- finalizar setor (S05) ----------------------------------------------- */
+.setor-finalizar__item {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  font-size: var(--txt-sm);
+}
+.setor-finalizar__ok { color: var(--conforme); flex: 0 0 auto; }
+.setor-finalizar__pendente { color: var(--atencao-texto); flex: 0 0 auto; }
+
+.setor-finalizar__confirmacao {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  font-size: var(--txt-sm);
+  cursor: pointer;
+}
+.setor-finalizar__confirmacao:has(input:disabled) { color: var(--texto-3); cursor: not-allowed; }
+
+/* --- setor finalizado / todos concluídos (S06/S07) ------------------------ */
+.setor-concluido__confirmacao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--e-2);
+  padding: var(--e-6) var(--e-4);
+}
+.setor-concluido__icone { color: var(--conforme); }
+
+/* --- progresso agregado ----------------------------------------------------
+   Mesma ideia de `.metrica`/`.grafico-arco`, mas o número principal aqui é
+   sempre o percentual agregado (RN-08: nunca por produto). */
+.setores-progresso {
+  display: flex;
+  align-items: center;
+  gap: var(--e-5);
+  flex-wrap: wrap;
+}
+.setores-progresso__arco {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: 6px solid var(--primaria-100);
+  flex: 0 0 auto;
+}
+.setores-progresso__percentual {
+  font-size: var(--txt-xl);
+  font-weight: 700;
+  color: var(--primaria-900);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- orientações -------------------------------------------------------
+   Bloco deliberadamente compacto — é um lembrete, não deve competir em
+   altura com o progresso ou a lista de setores. */
+.setores-orientacoes__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-2);
+  font-size: var(--txt-sm);
+  color: var(--texto-2);
+}
+.setores-orientacoes__item svg { flex: 0 0 auto; margin-top: 2px; color: var(--conforme); }
+
+/* --- lista de setores ------------------------------------------------------
+   Cada setor é um cartão próprio (não linha de tabela): a ação principal
+   ("Iniciar"/"Continuar"/"Revisar") precisa de alvo de toque grande — é a
+   tela que o auditor abre parado na frente da prateleira, não só de mouse. */
+.setores-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+}
+
+.setor-card {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  padding: var(--e-3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--surface);
+}
+/* Setor em contagem ganha destaque de borda — é o único com ação primária
+   "Continuar", e precisa ser achado em menos de um segundo numa lista de 8. */
+.setor-card[data-status="em_contagem"] {
+  border-color: var(--primaria-300);
+  background: var(--primaria-100);
+}
+.setor-card[data-status="concluida"] { opacity: .85; }
+
+.setor-card__ordem {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--texto-2);
+  font-size: var(--txt-sm);
+  font-weight: 600;
+}
+
+.setor-card__corpo { flex: 1; min-width: 0; }
+
+.setor-card__cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-2);
+  margin-bottom: var(--e-1);
+}
+.setor-card__cabecalho strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.setor-card__progresso {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+}
+.setor-card__contagem {
+  flex: 0 0 auto;
+  font-size: var(--txt-xs);
+  color: var(--texto-3);
+  white-space: nowrap;
+}
+
+/* Barra linear neutra — diferente da `.progresso__trilho` de `contagem.css`
+   (que vive sobre fundo azul-900, no cabeçalho da tela de bipagem); aqui o
+   fundo é o cartão claro da lista de setores. */
+.setores-barra {
+  flex: 1;
+  min-width: 0;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--linha);
+  overflow: hidden;
+}
+.setores-barra__preenchimento {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--conforme);
+  transition: width .3s ease;
+}
+.setor-card[data-status="pendente"] .setores-barra__preenchimento { background: var(--linha-2); }
+
+/* --- lista reordenável (S02) ------------------------------------------------
+   `components/ui/ListaReordenavel.js`. Escopo próprio (`.lista-reordenavel*`)
+   porque é um componente genérico, não exclusivo de setores — mas nasceu
+   aqui e só é usado aqui por enquanto. */
+.lista-reordenavel {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+}
+
+.lista-reordenavel__item {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  padding: var(--e-3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--surface);
+  cursor: grab;
+}
+.lista-reordenavel__item:active { cursor: grabbing; }
+
+.lista-reordenavel__alca {
+  flex: 0 0 auto;
+  color: var(--texto-3);
+  /* Ícone de três pontos, girado: lê como alça de arraste vertical sem
+     precisar de um traçado novo só para isto. */
+  transform: rotate(90deg);
+}
+
+.lista-reordenavel__rotulo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Modo de edição do nome (lápis): o rótulo de texto vira campo + confirmar/
+   cancelar, sem trocar de tela. `overflow: visible` porque o campo precisa
+   de espaço para o anel de foco, diferente do rótulo estático acima. */
+.lista-reordenavel__rotulo--editando {
+  overflow: visible;
+  white-space: normal;
+}
+.lista-reordenavel__campo {
+  flex: 1;
+  min-width: 0;
+}
+
+.lista-reordenavel__ordem {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--texto-2);
+  font-size: var(--txt-xs);
+  font-weight: 700;
+}
+
+.lista-reordenavel__acoes {
+  flex: 0 0 auto;
+  display: flex;
+  gap: var(--e-1);
+}
+
+.lista-reordenavel__botao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--toque-min);
+  height: var(--toque-min);
+  border: 1px solid var(--linha-2);
+  border-radius: var(--raio);
+  background: var(--surface);
+  color: var(--texto-2);
+}
+.lista-reordenavel__botao:hover:not(:disabled) { background: var(--surface-2); }
+.lista-reordenavel__botao:disabled { opacity: .4; cursor: not-allowed; }
+
+.lista-reordenavel__seta--cima { transform: rotate(90deg); }
+.lista-reordenavel__seta--baixo { transform: rotate(-90deg); }
+
+/* Abaixo de ~420px a alça + dois botões de 44px somam mais de 130px fixos —
+   sobra pouco para o nome do setor, que é o dado que decide a leitura da
+   lista. O rótulo quebra para a própria linha, abaixo da alça/ordem. */
+@media (max-width: 420px) {
+  .lista-reordenavel__item { flex-wrap: wrap; }
+  .lista-reordenavel__rotulo { flex-basis: 100%; order: 2; white-space: normal; }
+  .lista-reordenavel__acoes { order: 3; margin-left: auto; }
+}
+
+/* --- mobile ------------------------------------------------------------
+   Em telas estreitas o card empilha: ordem+ação saem da linha do nome para
+   não espremer o texto do setor, que é o dado mais importante da linha. */
+@media (max-width: 640px) {
+  .setor-card {
+    flex-wrap: wrap;
+  }
+  .setor-card__corpo {
+    order: 2;
+    flex-basis: 100%;
+  }
+  .setor-card > .btn {
+    order: 3;
+    margin-left: auto;
+  }
+}
+
+/* Redesign: setor em contagem destacado por borda + friso azul, não pelo
+   cartão inteiro tingido (vários setores em contagem ao mesmo tempo
+   pintavam a lista toda de azul). Contador em Inter tabular — o
+   monospace fica para códigos. */
+.setor-card[data-status="em_contagem"] {
+  background: var(--surface);
+  border-color: var(--primaria-300);
+  box-shadow: inset 3px 0 0 var(--primaria-700);
+}
+.setor-card__contagem { font-family: var(--fonte); font-variant-numeric: tabular-nums; font-size: var(--txt-xs); }
+
+/* --- setores atribuídos (`SetoresPage`, modelo da migration 041) ----------
+   Só os setores de quem olha, em qualquer ordem; o cartão inteiro é o botão
+   (alvo >= 48px), sem percentual e sem sequência. */
+/* Voltar: o mesmo botão azul cheio de todas as telas (`btn btn--primario`); aqui só o encaixe no fluxo. */
+.sa-voltar { align-self: flex-start; gap: var(--e-1); min-height: 44px; }
+.sa-titulo { margin: 0; font-size: var(--txt-md); font-weight: 700; color: var(--primaria-900); }
+.sa-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-3); }
+.sa-cartao {
+  display: flex; align-items: center; gap: var(--e-3); width: 100%; min-height: 88px;
+  padding: var(--e-4); text-align: left; font: inherit;
+  background: var(--surface); border: 1.5px solid var(--linha); border-left-width: 6px;
+  border-radius: var(--raio-lg); color: var(--texto); text-decoration: none;
+}
+button.sa-cartao, a.sa-cartao { cursor: pointer; }
+button.sa-cartao:hover, a.sa-cartao:hover { border-color: var(--primaria-300); }
+button.sa-cartao:focus-visible, a.sa-cartao:focus-visible { outline: none; box-shadow: var(--foco-anel); }
+button.sa-cartao:disabled { opacity: .6; cursor: progress; }
+.sa-cartao--em_contagem { border-left-color: var(--primaria-500); }
+.sa-cartao--pendente { border-left-color: var(--linha-2); }
+.sa-cartao--concluida { border-left-color: var(--conforme); }
+.sa-cartao__texto { display: flex; flex-direction: column; gap: 2px; flex: 1 1 10rem; min-width: 0; }
+.sa-cartao__nome { font-size: var(--txt-lg); color: var(--primaria-900); }
+.sa-cartao__acao {
+  display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 var(--e-3);
+  border-radius: var(--raio); background: var(--primaria-900); color: var(--neutro-0); font-weight: 600;
+  white-space: nowrap;
+}
+
+/* --- terminar o setor e recontagem (modelo de setores atribuídos) ---------- */
+.sf-envio { display: flex; flex-direction: column; gap: var(--e-2); }
+.sf-envio__topo { display: flex; align-items: center; gap: var(--e-2); }
+.sf-giro {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2.5px solid var(--primaria-100); border-top-color: var(--primaria-700);
+  animation: sf-girar .8s linear infinite;
+}
+@keyframes sf-girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .sf-giro { animation-duration: 2.4s; } }
+.sf-numero { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.sf-numero dt { font-size: var(--txt-xs); color: var(--texto-3); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.sf-numero dd { margin: 0; font-size: var(--txt-2xl); font-weight: 700; color: var(--primaria-900); font-variant-numeric: tabular-nums; }
+.sf-confirmar { min-height: 52px; font-size: var(--txt-md); }
+.sf-feito { display: flex; flex-direction: column; align-items: center; gap: var(--e-2); padding: var(--e-4) 0; text-align: center; }
+.sf-feito__icone {
+  display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%;
+  background: var(--conforme-100); color: var(--conforme-texto);
+}
+.sf-proximo {
+  display: flex; flex-direction: column; gap: var(--e-3); padding: var(--e-4);
+  border-radius: var(--raio-lg); background: var(--primaria-900); color: var(--neutro-0);
+}
+.sf-proximo__rotulo { font-size: var(--txt-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--fundo-suave); }
+.sf-proximo__nome { margin: 0; font-size: var(--txt-2xl); }
+.sf-proximo .btn--fantasma { color: var(--neutro-0); }
+.sf-proximo .btn--fantasma:hover { background: var(--nav-hover); }
+
+.rc-aviso { display: flex; gap: var(--e-3); padding: var(--e-4); border-radius: var(--raio-lg); background: var(--atencao-100); }
+.rc-aviso svg { color: var(--atencao-texto); flex: 0 0 auto; }
+.rc-aviso div { display: flex; flex-direction: column; gap: 2px; }
+.rc-aviso span { font-size: var(--txt-sm); color: var(--texto-2); }
+.rc-setor { display: flex; flex-direction: column; gap: var(--e-2); }
+.rc-setor__titulo { margin: 0; font-size: var(--txt-md); font-weight: 700; color: var(--primaria-900); }
+.rc-lista { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--linha); border-radius: var(--raio-lg); }
+.rc-item { display: flex; align-items: center; gap: var(--e-3); padding: var(--e-3); border-bottom: 1px solid var(--linha); min-height: 52px; }
+.rc-item:last-child { border-bottom: 0; }
+.rc-item__texto { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.rc-item--contado { color: var(--texto-3); }
+.rc-item--contado .rc-item__texto strong { text-decoration: line-through; font-weight: 400; }
+.rc-item__ok { color: var(--conforme); flex: 0 0 auto; }
+
+/* --- setores livres (03/11/2026): todo setor é de todo mundo -------------- */
+.sa-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); flex-wrap: wrap; }
+.sa-cabecalho .btn { display: inline-flex; align-items: center; gap: var(--e-1); }
+.sa-cartao { flex-wrap: wrap; }
+.sa-cartao__linha { display: flex; align-items: center; gap: var(--e-2); flex-wrap: wrap; }
+.sa-cartao__acoes { display: flex; align-items: center; gap: var(--e-1); margin-left: auto; }
+.sa-cartao__contar { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; }
+.btn-icone--perigo:hover:not(:disabled) { color: var(--perigo); }
+.sf-revisar { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-1); margin-top: var(--e-3); }
+
+/* ==========================================================================
+   Adicionar: escolha entre setor e caixa (09/11/2026)
+   ========================================================================== */
+.escolha-tipo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--e-3);
+}
+.escolha-tipo__opcao {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e-1);
+  height: auto;
+  padding: var(--e-4);
+  text-align: left;
+  /* O botão não quebra linha por padrão e cortaria a dica. */
+  white-space: normal;
+}
+.escolha-tipo__opcao strong { font-size: 1.125rem; }
+.escolha-tipo__dica { font-weight: 400; font-size: 0.8125rem; }

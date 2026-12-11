@@ -1,0 +1,255 @@
+/* ==========================================================================
+   Fluxo do auditor no visual arredondado (11/12/2026) — Setores, Contagem
+   (bipagem), Timeline, Encerramento, Mapeamento e Divergências.
+
+   Mesma linguagem da lista de Auditorias, do detalhe, da Agenda e dos
+   cadastros: cartões sem borda, raio grande, sombra suave, pílulas, ícone em
+   quadrado tingido. Só CSS (mais o marcador `fa-pagina` no contêiner de cada
+   página): nenhuma regra, rótulo, permissão ou fluxo mudou.
+
+   Escopo: `.setores-pagina`, `.contagem` e `.fa-pagina`. A bipagem mantém o
+   que importa em pé no corredor — alvos de toque em `--toque-min`, campo de
+   leitura e último item sempre à vista.
+   ========================================================================== */
+:is(.setores-pagina, .contagem, .fa-pagina) {
+  --fa-raio: 20px;
+  --fa-raio-sm: 14px;
+  --fa-sombra: 0 1px 2px rgba(27, 43, 75, .04), 0 8px 24px -12px rgba(27, 43, 75, .16);
+  --fa-sombra-hover: 0 2px 4px rgba(27, 43, 75, .06), 0 16px 32px -14px rgba(27, 43, 75, .28);
+}
+
+/* ==== comum às telas de página (não à bipagem) ============================== */
+:is(.setores-pagina, .fa-pagina) { gap: var(--e-4); }
+
+/* cabeçalho da página */
+.shell__conteudo:has(:is(.setores-pagina, .fa-pagina)) .pagina-acoes .btn {
+  border-radius: 999px; padding-inline: var(--e-5); min-height: 44px;
+}
+.shell__conteudo:has(:is(.setores-pagina, .fa-pagina)) .pagina-acoes .btn--secundario,
+.shell__conteudo:has(:is(.setores-pagina, .fa-pagina)) .pagina-acoes .btn--destaque.btn--exportar {
+  box-shadow: var(--fa-sombra);
+}
+
+/* cartões */
+:is(.setores-pagina, .fa-pagina) .cartao {
+  border: 0; border-radius: var(--fa-raio); box-shadow: var(--fa-sombra); padding: var(--e-5) var(--e-6);
+}
+:is(.setores-pagina, .fa-pagina) .cartao__titulo { font-size: var(--txt-lg); font-weight: 700; color: var(--primaria-900); }
+
+/* botões */
+:is(.setores-pagina, .fa-pagina) .btn { border-radius: 999px; }
+:is(.setores-pagina, .fa-pagina) .btn--secundario {
+  background: var(--surface); border-color: transparent; color: var(--primaria-900); box-shadow: var(--fa-sombra);
+  transition: background .15s ease, box-shadow .15s ease;
+}
+:is(.setores-pagina, .fa-pagina) .btn--secundario:hover:not(:disabled) { background: var(--primaria-100); box-shadow: var(--fa-sombra-hover); }
+:is(.setores-pagina, .fa-pagina) .btn--primario,
+:is(.setores-pagina, .fa-pagina) .btn--destaque { box-shadow: 0 8px 18px -10px var(--acao-cta, var(--destaque)); }
+:is(.setores-pagina, .fa-pagina) .btn--pequeno { min-height: 40px; padding-inline: var(--e-4); }
+:is(.setores-pagina, .fa-pagina) .btn--perigo { box-shadow: none; }
+
+/* avisos */
+:is(.setores-pagina, .fa-pagina) .aviso { border-radius: var(--fa-raio-sm); border: 0; padding: var(--e-3) var(--e-4); }
+
+/* KPIs: cartão sem borda; o tom semântico vira fundo suave (a cor não é a única pista — há o rótulo) */
+:is(.setores-pagina, .fa-pagina) .metricas { gap: var(--e-4); }
+:is(.setores-pagina, .fa-pagina) .metrica {
+  border: 0; border-radius: var(--fa-raio); box-shadow: var(--fa-sombra); padding: var(--e-4) var(--e-5);
+}
+:is(.setores-pagina, .fa-pagina) .metrica--erro { background: var(--falta-100); }
+:is(.setores-pagina, .fa-pagina) .metrica--atencao { background: var(--atencao-100); }
+:is(.setores-pagina, .fa-pagina) .metrica--ok { background: var(--conforme-100); }
+:is(.setores-pagina, .fa-pagina) .metrica__valor { color: var(--primaria-900); }
+
+/* campos de filtro em pílula */
+.fa-pagina .campo:not(textarea) {
+  border: 0; border-radius: 999px; box-shadow: var(--fa-sombra); padding-inline: var(--e-5);
+  min-height: 44px; background-color: var(--surface);
+}
+.fa-pagina .campo:focus { box-shadow: var(--foco-anel); }
+
+/* tabelas: um cartão arredondado com o cabeçalho suave */
+.fa-pagina .tabela-wrapper {
+  border: 0; border-radius: var(--fa-raio); box-shadow: var(--fa-sombra); background: var(--surface);
+}
+.fa-pagina .tabela th { background: var(--surface-2); border-bottom: 0; color: var(--texto-3); padding-block: var(--e-3); }
+.fa-pagina .tabela tbody tr:not(:last-child) td { border-bottom-color: var(--surface-2); }
+.fa-pagina .tabela__rodape { border-top: 0; background: var(--surface); }
+.fa-pagina .tabela .selo,
+.fa-pagina .cartao .selo { padding: 3px var(--e-3); }
+.fa-pagina .tabela .selo::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+@media (max-width: 767px) {
+  .fa-pagina .tabela tbody tr {
+    margin-bottom: var(--e-3); border: 0; border-radius: var(--fa-raio-sm); background: var(--surface-2);
+  }
+}
+
+/* ==== Setores ================================================================ */
+.setores-progresso__arco, .setores-progresso { border-radius: var(--fa-raio); }
+.setores-lista { gap: var(--e-3); }
+.setor-card {
+  border: 0; border-radius: var(--fa-raio); box-shadow: var(--fa-sombra); padding: var(--e-4) var(--e-5);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+@media (hover: hover) { .setor-card:hover { transform: translateY(-2px); box-shadow: var(--fa-sombra-hover); } }
+.setor-card__ordem { width: 2.5rem; height: 2.5rem; border-radius: 14px; }
+.setor-card__cabecalho strong { color: var(--primaria-900); }
+.setores-barra { height: 10px; border-radius: 999px; overflow: hidden; background: var(--surface-2); border: 0; }
+.setores-barra__preenchimento { border-radius: 999px; }
+.setores-pagina .selo { padding: 3px var(--e-3); }
+.setores-pagina .selo::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.sa-cartao {
+  border: 0; border-radius: var(--fa-raio); box-shadow: var(--fa-sombra); padding: var(--e-4) var(--e-5);
+}
+.sa-cartao--concluida { background: var(--conforme-100); }
+.sa-cartao--pendente { background: var(--surface); }
+.sa-cartao__nome { font-weight: 700; }
+.setores-pagina .sa-voltar { border-radius: 999px; }
+
+/* ==== Timeline e Encerramento ================================================= */
+.fa-pagina .trat-timeline::before { width: 2px; background: var(--surface-2); left: calc(var(--e-2) + 4px); }
+.fa-pagina .trat-timeline__marco {
+  width: 11px; height: 11px; left: -2px; top: .25rem; border: 2px solid var(--surface); background: var(--primaria-300);
+  box-shadow: 0 0 0 2px var(--primaria-100);
+}
+.fa-pagina .trat-timeline__item[data-tom='ok'] .trat-timeline__marco { background: var(--conforme); box-shadow: 0 0 0 2px var(--conforme-100); }
+.fa-pagina .trat-timeline__item[data-tom='erro'] .trat-timeline__marco { background: var(--falta); box-shadow: 0 0 0 2px var(--falta-100); }
+.fa-pagina .trat-timeline__item[data-tom='atencao'] .trat-timeline__marco { background: var(--sobra); box-shadow: 0 0 0 2px var(--atencao-100); }
+.fa-pagina .trat-timeline__item--clicavel { border-radius: var(--fa-raio-sm); }
+.fa-pagina .trat-timeline__item--clicavel[data-atual='true'] .trat-timeline__corpo { border-radius: var(--fa-raio-sm); padding: var(--e-3); margin: calc(var(--e-3) * -1) calc(var(--e-3) * -1) calc(var(--e-3) * -1) 0; }
+.fa-pagina .trat-timeline__item--clicavel[data-atual='true'] .trat-timeline__marco { background: var(--primaria-500); box-shadow: 0 0 0 3px var(--primaria-100); }
+.fa-pagina .trat-timeline__dia { letter-spacing: .08em; }
+.fa-pagina .trat-timeline--rolavel { padding-right: var(--e-3); }
+.fa-pagina .insight { border: 0; border-radius: var(--fa-raio-sm); }
+
+.fa-pagina .enc-checklist { gap: var(--e-2); }
+.fa-pagina .enc-checklist__item {
+  padding: var(--e-3) var(--e-4); border-radius: var(--fa-raio-sm); background: var(--surface-2);
+}
+.fa-pagina .enc-checklist__item[data-estado='ok'] { background: var(--conforme-100); }
+.fa-pagina .enc-checklist__item[data-estado='pendente'] { background: var(--atencao-100); }
+.fa-pagina .enc-checklist__link { border-radius: var(--fa-raio-sm); }
+.fa-pagina .enc-resumo-financeiro > * {
+  border: 0; border-radius: var(--fa-raio-sm); background: var(--surface-2); padding: var(--e-4);
+}
+.fa-pagina .enc-indicadores-congelados { border-radius: var(--fa-raio-sm); }
+.fa-pagina .enc-finalizada { border-radius: var(--fa-raio); }
+.fa-pagina .setor-divergencia { border-bottom-color: var(--surface-2); }
+.fa-pagina .setor-divergencia__barra { height: 10px; border-radius: 999px; overflow: hidden; }
+.fa-pagina .setor-divergencia__preenchimento { border-radius: 999px; }
+
+/* ==== Mapeamento ============================================================== */
+.fa-pagina .mp-toggle { border-radius: 50%; }
+.fa-pagina .mp-onde { border: 0; border-radius: 999px; background: var(--primaria-100); }
+.fa-pagina .mp-onde__setor { padding: 2px var(--e-3); }
+.fa-pagina .mp-onde__qtd { border-left: 0; margin: 2px; border-radius: 999px; padding: 0 var(--e-2); }
+.fa-pagina .mp-avatar { width: 2.25rem; height: 2.25rem; }
+.fa-pagina .mp-detalhe > td { background: var(--surface-2); }
+.fa-pagina .mp-detalhe .tabela-wrapper { border-radius: var(--fa-raio-sm); box-shadow: none; }
+.fa-pagina .mp-obs { background: var(--atencao-100); border-radius: var(--fa-raio-sm); padding: 2px var(--e-3); }
+
+/* ==== Bipagem (Contagem) ======================================================
+   Cabeçalho escuro com a base arredondada; campo de leitura, último item e a
+   lista viram cartões; botões e campos em pílula. Os alvos de toque, a divisão
+   em faixas fixas e o comportamento não mudam. */
+.contagem__topo { padding-bottom: var(--e-2); }
+.contagem .progresso { border-radius: 0 0 var(--fa-raio) var(--fa-raio); padding-bottom: var(--e-4); }
+.contagem .progresso__trilho { height: 8px; }
+.contagem .progresso__preenchimento { background: var(--primaria-300); }
+.contagem__area, .contagem__setor-fixo { border-radius: 999px; padding-inline: var(--e-3); }
+.contagem__rodada { border-radius: 999px; padding-inline: var(--e-3); }
+.contagem__sair, .contagem__som { border-radius: 50%; }
+
+.contagem .leitura {
+  margin: var(--e-3) var(--e-3) 0; padding: var(--e-3); border: 0; border-radius: var(--fa-raio); box-shadow: var(--fa-sombra);
+}
+.contagem .leitura__qtd,
+.contagem .leitura__codigo {
+  border: 2px solid transparent; border-radius: 999px; background: var(--surface-2);
+}
+.contagem .leitura__codigo { padding-inline: var(--e-4); }
+.contagem .leitura__codigo:focus,
+.contagem .leitura__qtd:focus { border-color: var(--primaria-500); background: var(--surface); }
+.contagem .leitura__ok,
+.contagem .leitura__teclado,
+.contagem .leitura__camera { border-radius: 999px; }
+.contagem .leitura__ok { box-shadow: 0 8px 18px -10px var(--primaria-500); }
+
+.contagem .ultimo {
+  margin: var(--e-3) var(--e-3) 0; border: 0; border-radius: var(--fa-raio); box-shadow: var(--fa-sombra);
+}
+.contagem .ultimo__quantidade strong { font-size: var(--txt-3xl); }
+
+.contagem .leituras__caixa {
+  margin: var(--e-3) var(--e-3) 0; border-radius: var(--fa-raio); box-shadow: var(--fa-sombra);
+}
+.contagem .leituras__titulo, .contagem .leituras__cabecalho { background: var(--surface); border-bottom-color: var(--surface-2); }
+.contagem .leituras__item { border-bottom-color: var(--surface-2); padding-block: var(--e-3); }
+.contagem .leituras__estornar { border-radius: 999px; border-color: transparent; background: var(--surface-2); }
+.contagem .leituras__botao { border-radius: 999px; }
+
+.contagem .contagem__acoes {
+  margin-top: var(--e-3); border-top: 0; border-radius: var(--fa-raio) var(--fa-raio) 0 0;
+  box-shadow: 0 -8px 24px -14px rgba(27, 43, 75, .28);
+}
+.contagem .contagem__acoes .btn { border-radius: 999px; }
+.contagem .contagem__acoes .btn--secundario { box-shadow: none; background: var(--surface-2); border-color: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  .setor-card, .fa-pagina .btn--secundario { transition: none; }
+  .setor-card:hover { transform: none; }
+}
+
+/* --- ajustes após validação visual ---------------------------------------------------------- */
+/* KPIs: fundo branco com uma faixa de cor na base (um painel inteiro tingido de rosa grita demais). */
+:is(.setores-pagina, .fa-pagina) .metrica--erro,
+:is(.setores-pagina, .fa-pagina) .metrica--atencao,
+:is(.setores-pagina, .fa-pagina) .metrica--ok { background: var(--surface); }
+:is(.setores-pagina, .fa-pagina) .metrica--erro { box-shadow: var(--fa-sombra), inset 0 -5px 0 var(--falta); }
+:is(.setores-pagina, .fa-pagina) .metrica--atencao { box-shadow: var(--fa-sombra), inset 0 -5px 0 var(--sobra); }
+:is(.setores-pagina, .fa-pagina) .metrica--ok { box-shadow: var(--fa-sombra), inset 0 -5px 0 var(--conforme); }
+/* A barra de filtros deixa de ser um cartão: só os campos em pílula, como nas outras telas. */
+.fa-pagina .filtros-barra { border: 0; background: transparent; padding: 0; }
+.fa-pagina .filtros-barra .rotulo { padding-left: var(--e-4); }
+
+/* ==== Saldo importado (`/auditorias/:id/saldo`) ================================
+   Mais limpo: KPIs com ícone sem a caixa dentro de caixa, a versão do saldo
+   numa linha discreta e a busca em pílula com lupa. A tabela é a de `.fa-pagina`. */
+.sld-kpis { gap: var(--e-4); }
+.sld-kpis .metrica {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--e-4); row-gap: 2px;
+  align-items: center; align-content: center; text-align: left;
+}
+.sld-kpis .metrica__cabecalho { display: contents; }
+.sld-kpis .metrica__cabecalho .metrica__icone {
+  grid-column: 1; grid-row: 1 / span 3; align-self: center; box-sizing: border-box;
+  width: 3rem; height: 3rem; padding: .8rem; border-radius: 16px; background: var(--primaria-100); color: var(--primaria-700);
+}
+.sld-kpis .metrica__rotulo, .sld-kpis .metrica__valor, .sld-kpis .metrica > .sub { grid-column: 2; }
+.sld-kpis .metrica__valor { font-size: var(--txt-xl); margin-top: 0; }
+
+.sld-versao {
+  display: flex; align-items: center; gap: var(--e-2); margin: 0;
+  font-size: var(--txt-sm); color: var(--texto-2);
+}
+.sld-versao svg { color: var(--texto-3); flex: 0 0 auto; }
+.sld-versao strong { color: var(--primaria-900); }
+
+.sld-busca {
+  display: flex; align-items: center; gap: var(--e-3);
+  min-height: 48px; padding: 0 var(--e-5);
+  background: var(--surface); color: var(--texto-3);
+  border-radius: 999px; box-shadow: var(--fa-sombra);
+  transition: box-shadow .15s ease, color .15s ease;
+}
+.sld-busca:focus-within { box-shadow: var(--foco-anel); color: var(--primaria-700); }
+.fa-pagina .sld-busca .sld-busca__campo {
+  flex: 1; min-width: 0; min-height: 0; height: 44px; padding: 0; border: 0; border-radius: 0;
+  box-shadow: none; background: transparent; outline: 0;
+}
+.sld-pagina .tabela td strong { font-weight: 600; color: var(--primaria-900); }
+.sld-pagina .tabela td .sub.mono { display: block; color: var(--texto-3); margin-top: 1px; }
+.sld-pagina .tabela tbody tr:hover td { background: var(--primaria-50); }
+.sld-kpis { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.sld-kpis .metrica__valor { font-size: var(--txt-lg); white-space: nowrap; overflow-wrap: normal; }
+.sld-versao { padding: var(--e-1) var(--e-2); }
